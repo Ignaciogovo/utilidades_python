@@ -1,6 +1,6 @@
 # utilidades-python:enviar_correo
 # Descripción: Envío de correo vía SMTP (Gmail por defecto) con soporte texto/HTML
-# __version__ = "1.0.0"
+# __version__ = "1.0.1"
 #
 # Clase principal: EmailWriter (estado: conexión SMTP viva + datos del mensaje)
 #
@@ -27,6 +27,7 @@
 
 import os
 import smtplib
+import ssl
 from email.message import EmailMessage
 
 
@@ -55,7 +56,9 @@ class EmailWriter:
             )
         self.server = smtplib.SMTP(self.smtp_host, self.smtp_port)
         self.server.ehlo()
-        self.server.starttls()
+        # Sin contexto, smtplib usa uno que NO verifica certificado ni hostname
+        # (CERT_NONE): un MITM podria interceptar PASS_CORREO pese al STARTTLS.
+        self.server.starttls(context=ssl.create_default_context())
         self.server.login(self.remitente, self.password)
 
     def _construir_mensaje(self, asunto: str, cuerpo: str, html: bool):
@@ -139,4 +142,4 @@ if __name__ == "__main__":
             else:
                 os.environ[k] = v
 
-    print("enviar_correo v1.0.0 OK")
+    print("enviar_correo v1.0.1 OK")
