@@ -20,11 +20,11 @@ Los módulos de utilidad viven en `utils/`:
 |---|---|---|---|
 | `utils/csv_writer.py` | 1.0.0 | Leer/escribir CSV con control de cabeceras y modos (`w`/`a`) | Siempre que escribas CSVs a fichero |
 | `utils/text_writer.py` | 1.0.1 | Leer/escribir ficheros de texto plano con append limpio (sin `\n` espurio en archivo nuevo) | Cuando necesites logs o `.txt` simples |
-| `utils/json_writer.py` | 1.0.0 | Leer/escribir JSON creando carpetas padre y con append dict/list | Cuando persistas estado o config en JSON |
+| `utils/json_writer.py` | 1.0.1 | Leer/escribir JSON creando carpetas padre y con append dict/list | Cuando persistas estado o config en JSON |
 | `utils/error_system.py` | 2.4.0 | Sistema unificado de errores y logs: validación, fabricación, registro a JSON, trazas con rotación a histórico, consulta por clave | Cuando quieras registrar errores y/o dejar trazas de control |
 | `utils/time_utils.py` | 1.0.0 | Conversión entre `date` y strings `YYYYMMDD` (compacto) / `YYYY-MM-DD` (extendido) y validación | Cuando manejes fechas en formato compacto |
-| `utils/enviar_correo.py` | 1.0.0 | Envío de correo vía SMTP (Gmail por defecto) con soporte texto/HTML, lee de env vars | Cuando necesites enviar correo desde un script o un daemon |
-| `utils/enviar_notificaciones.py` | 1.1.0 | Daemon one-shot que despacha los JSON de `error_system` por correo y los archiva/borra | Cuando ya produzcas notificaciones JSON y quieras un orquestador que las envíe |
+| `utils/enviar_correo.py` | 1.0.1 | Envío de correo vía SMTP (Gmail por defecto) con soporte texto/HTML, lee de env vars | Cuando necesites enviar correo desde un script o un daemon |
+| `utils/enviar_notificaciones.py` | 1.1.1 | Daemon one-shot que despacha los JSON de `error_system` por correo y los archiva/borra | Cuando ya produzcas notificaciones JSON y quieras un orquestador que las envíe |
 | `utils/check_updates.py` | 1.0.0 | Compara versiones entre este repo y un proyecto destino | Cuando tengas 2+ proyectos con copias de las utilidades |
 
 Todos los `.py` tienen un **self-check ejecutable**: `python -m utils.nombre_archivo` (sin args corre el self-check; con `<origen> <destino>` corre `check_updates`).
@@ -85,6 +85,19 @@ SemVer simple:
 `check_updates.py` usa comparación numérica de tuplas: `tuple(int(x) for x in v.split("."))`. No valida que sea SemVer estricto, solo que el formato sea `X.Y.Z`.
 
 ## Changelog
+
+### json_writer 1.0.1 — escritura atómica
+
+- `utils/json_writer.py` **v1.0.1** (no breaking): `write()` serializa primero
+  en un temporal de la misma carpeta y renombra sobre el destino
+  (`os.replace`). Si el dato no es serializable o el proceso muere a mitad,
+  el JSON anterior queda intacto en vez de truncado/corrupto. Misma API,
+  mismo formato de salida y mismos permisos si el fichero ya existía.
+
+### enviar_correo 1.0.1 — STARTTLS con verificación de certificado
+
+- `conectar()` pasa `ssl.create_default_context()` a `starttls()`: sin contexto, `smtplib` no verifica certificado ni hostname (`CERT_NONE`) y un MITM podría interceptar `PASS_CORREO` pese al STARTTLS. Sin cambios de API; un servidor SMTP con certificado autofirmado dejará de conectar.
+- `enviar_notificaciones` a 1.1.1: su self-check mockea `starttls(context=...)` y assert que el contexto verifica. Extensión `enviar_notificaciones` a 1.0.2 (copia `utils/` en la imagen).
 
 ### extensiones 1.0.0 — guía para IAs + check_updates de extensiones
 
