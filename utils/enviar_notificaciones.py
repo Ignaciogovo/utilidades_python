@@ -1,7 +1,7 @@
 # utilidades-python:enviar_notificaciones
 # Descripción: Daemon one-shot que despacha JSONs de error_system por correo y los
 #              archivos en `enviados/`, borrándolos tras N horas.
-# __version__ = "1.1.0"
+# __version__ = "1.1.1"
 #
 # Four-step flow cada ejecución:
 #   1) borra viejos de ENVIADOS_DIR (mtime > RETENCION_HORAS)
@@ -267,7 +267,9 @@ if __name__ == "__main__":
             class _MockSMTP:
                 def __init__(self, host, port): pass
                 def ehlo(self): pass
-                def starttls(self): pass
+                def starttls(self, context=None):
+                    assert context is not None and context.check_hostname
+                    assert context.verify_mode == 2  # ssl.CERT_REQUIRED
                 def login(self, user, pwd): smtp_calls["login_args"] = (user, pwd)
                 def sendmail(self, frm, to, msg): smtp_calls["sendmail_calls"].append((frm, to, msg))
                 def quit(self): pass
@@ -298,4 +300,4 @@ if __name__ == "__main__":
                 else:
                     os.environ[k] = v
 
-    print("enviar_notificaciones v1.1.0 OK")
+    print("enviar_notificaciones v1.1.1 OK")
