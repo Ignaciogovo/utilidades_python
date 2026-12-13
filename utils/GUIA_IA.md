@@ -21,8 +21,8 @@ las use en un proyecto que ya las tenga copiadas en su propio `utils/`.
 | `json_writer` | 1.0.0 | `JsonFileWriter` | JSON con creación de carpetas padre y `append` dict/list |
 | `error_system` | 2.4.0 | `nuevo_error`, `registrar_errores`, `envio_control` | Errores unificados (schema v1.1) y trazas de control con rotación a histórico |
 | `time_utils` | 1.0.0 | `convert_str_en_fecha`, `convert_fecha_en_str`, `es_fecha_valida` | Fechas `YYYYMMDD` (compacto) ↔ `date` y validación |
-| `enviar_correo` | 1.0.0 | `EmailWriter` | SMTP con STARTTLS, texto/HTML, context manager, config por env vars |
-| `enviar_notificaciones` | 1.1.0 | `procesar()` | One-shot: despacha JSONs de error_system por correo, los mueve a enviados/ y los borra tras 24h |
+| `enviar_correo` | 1.0.1 | `EmailWriter` | SMTP con STARTTLS, texto/HTML, context manager, config por env vars |
+| `enviar_notificaciones` | 1.1.1 | `procesar()` | One-shot: despacha JSONs de error_system por correo, los mueve a enviados/ y los borra tras 24h |
 | `check_updates` | 1.0.0 | (CLI) `python utils/check_updates.py <origen> <destino>` | Detectar actualizaciones entre repos |
 
 ## API mínima por utilidad
@@ -179,7 +179,7 @@ from utils.enviar_correo import EmailWriter
 #            SMTP_HOST (default "smtp.gmail.com"), SMTP_PORT (default 587)
 
 with EmailWriter() as m:                # context manager: cierra al salir
-    m.conectar()                        # SMTP + EHLO + STARTTLS + login
+    m.conectar()                        # SMTP + EHLO + STARTTLS (certificado verificado) + login
     m.enviar("asunto", "cuerpo")        # texto plano
     m.enviar("html", "<h1>x</h1>", html=True)
 ```
