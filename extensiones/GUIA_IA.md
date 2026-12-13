@@ -28,7 +28,7 @@ autocontenido que complementa a las utilidades.
 
 | Extensión | Versión | Qué hace | Tipo |
 |---|---|---|---|
-| `enviar_notificaciones` | 1.0.1 | Contenedor one-shot que despacha por correo los JSON pendientes de `error_system` (envuelve `utils/enviar_notificaciones.py`) | one-shot (cron) |
+| `enviar_notificaciones` | 1.0.2 | Contenedor one-shot que despacha por correo los JSON pendientes de `error_system` (envuelve `utils/enviar_notificaciones.py`) | one-shot (cron) |
 | `log_viewer` | 1.0.1 | Visor web de solo lectura para los logs de control de `error_system` | servicio web |
 | `check_vulnerabilidades` | 1.0.1 | Escáner one-shot de vulnerabilidades de imágenes Docker locales; genera JSON para `enviar_notificaciones` | one-shot (cron) |
 
@@ -54,7 +54,7 @@ Self-check de la imagen (sin tocar nada):
 
 ```bash
 docker run --rm --entrypoint python enviar-notificaciones -m utils.enviar_notificaciones
-# → "enviar_notificaciones v1.1.0 OK"
+# → "enviar_notificaciones v1.1.1 OK"
 ```
 
 Sin pendientes en `CARPETA_ERRORES` sale sin abrir SMTP. `RECEPTOR_CORREO`
