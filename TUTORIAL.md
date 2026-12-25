@@ -157,7 +157,7 @@ el archivo desde el origen y vuelve a correr el self-check:
 
 ```bash
 cp /workspace/utilidades_python/utils/error_system.py mi_proyecto/utils/
-python -m utils.error_system   # debe decir v2.3.0 OK
+python -m utils.error_system   # debe decir v2.4.0 OK
 ```
 
 Si el cambio es major (p.ej. `error_system` 1.0.0 → 2.0.0), revisa la nota de
@@ -941,10 +941,8 @@ RETENCION_HORAS=24                            # Horas en enviados/ antes de borr
 ### API mínima
 
 ```bash
-# desde CLI
+# desde CLI (como módulo: el archivo usa imports relativos)
 python -m utils.enviar_notificaciones
-# o desde un script
-python utils/enviar_notificaciones.py
 ```
 
 ```python
