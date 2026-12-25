@@ -282,7 +282,6 @@ Ya está implementado en `utils/enviar_notificaciones.py` (one-shot para cron):
 #       CARPETA_ERRORES (default ./notificaciones/), opcional ENVIADOS_DIR,
 #       RETENCION_HORAS (default 24).
 python -m utils.enviar_notificaciones
-# o    python utils/enviar_notificaciones.py
 ```
 
 ```python
