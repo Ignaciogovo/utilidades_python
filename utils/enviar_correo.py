@@ -1,6 +1,6 @@
 # utilidades-python:enviar_correo
 # Descripción: Envío de correo vía SMTP (Gmail por defecto) con soporte texto/HTML
-# __version__ = "1.0.2"
+# __version__ = "1.0.3"  # 1.0.3: STARTTLS verifica certificado y hostname (contexto SSL por defecto)
 #
 # Clase principal: EmailWriter (estado: conexión SMTP viva + datos del mensaje)
 #
@@ -145,4 +145,4 @@ if __name__ == "__main__":
             else:
                 os.environ[k] = v
 
-    print("enviar_correo v1.0.2 OK")
+    print("enviar_correo v1.0.3 OK")
