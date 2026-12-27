@@ -1,7 +1,7 @@
 # utilidades-python:enviar_notificaciones
 # Descripción: Daemon one-shot que despacha JSONs de error_system por correo y los
 #              archivos en `enviados/`, borrándolos tras N horas.
-# __version__ = "1.2.1"
+# __version__ = "1.2.2"
 #
 # Four-step flow cada ejecución:
 #   0) toma un lock para evitar pasadas simultáneas
@@ -347,4 +347,4 @@ if __name__ == "__main__":
                 else:
                     os.environ[k] = v
 
-    print("enviar_notificaciones v1.2.1 OK")
+    print("enviar_notificaciones v1.2.2 OK")
