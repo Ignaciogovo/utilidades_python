@@ -8,7 +8,7 @@
 | `enviar_correo` | 1.0.3 | `utilidades-python-correo` | — | Envío de correo vía SMTP (Gmail por defecto) con soporte texto/HTML |
 | `enviar_notificaciones` | 1.2.2 | `utilidades-python-errores` | enviar_correo, error_system, json_writer | Daemon one-shot que despacha JSONs de error_system por correo y los archivos en `enviados/`, borrándolos tras N horas. |
 | `error_system` | 2.4.0 | `utilidades-python-errores` | json_writer | Sistema unificado de gestión de errores y logs (validación + registro + consulta + trazas de control) |
-| `json_writer` | 1.0.0 | `utilidades-python-archivos` | — | Escritura/lectura simple de JSON con creación automática de carpetas |
+| `json_writer` | 1.0.1 | `utilidades-python-archivos` | — | Escritura/lectura simple de JSON con creación automática de carpetas |
 | `text_writer` | 1.0.1 | `utilidades-python-archivos` | — | Escritura/append simple de ficheros de texto plano |
 | `time_utils` | 1.0.0 | `utilidades-python-fechas` | — | Utilidades de conversión y validación de fechas (formato compacto YYYYMMDD y extendido YYYY-MM-DD) |
 

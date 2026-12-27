@@ -18,7 +18,7 @@ las use en un proyecto que ya las tenga copiadas en su propio `utils/`.
 |---|---|---|---|
 | `csv_writer` | 1.0.0 | `CSVWriter`, `exportar_csv` | Leer/escribir CSV con cabecera y modo (`sobrescribir`/`anexar`) |
 | `text_writer` | 1.0.1 | `TextFileWriter` | Texto plano con append limpio (sin `\n` espurio en archivo nuevo) |
-| `json_writer` | 1.0.0 | `JsonFileWriter` | JSON con creación de carpetas padre y `append` dict/list |
+| `json_writer` | 1.0.1 | `JsonFileWriter` | JSON con creación de carpetas padre y `append` dict/list |
 | `error_system` | 2.4.0 | `nuevo_error`, `registrar_errores`, `envio_control` | Errores unificados (schema v1.1) y trazas de control con rotación a histórico |
 | `time_utils` | 1.0.0 | `convert_str_en_fecha`, `convert_fecha_en_str`, `es_fecha_valida` | Fechas `YYYYMMDD` (compacto) ↔ `date` y validación |
 | `enviar_correo` | 1.0.3 | `EmailWriter` | SMTP con STARTTLS (timeout 30s), texto/HTML, context manager, config por env vars |

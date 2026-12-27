@@ -21,7 +21,7 @@ Contrato extraído del código actual. La semántica, límites y ejemplos viven 
 - Internas: ninguna
 - Externas: ninguna
 
-## `json_writer` (1.0.0)
+## `json_writer` (1.0.1)
 
 - Archivo: `utils/json_writer.py`
 - Self-check: `python -m utils.json_writer`
