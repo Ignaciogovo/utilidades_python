@@ -28,7 +28,7 @@ autocontenido que complementa a las utilidades.
 
 | Extensión | Versión | Qué hace | Tipo |
 |---|---|---|---|
-| `enviar_notificaciones` | 1.0.2 | Contenedor one-shot que despacha por correo los JSON pendientes de `error_system` (envuelve `utils/enviar_notificaciones.py`) | one-shot (cron) |
+| `enviar_notificaciones` | 1.1.1 | Contenedor one-shot que despacha por correo los JSON pendientes de `error_system` (envuelve `utils/enviar_notificaciones.py`) | one-shot (cron) |
 | `log_viewer` | 1.0.1 | Visor web de solo lectura para los logs de control de `error_system` | servicio web |
 | `check_vulnerabilidades` | 1.0.1 | Escáner one-shot de vulnerabilidades de imágenes Docker locales; genera JSON para `enviar_notificaciones` | one-shot (cron) |
 
@@ -54,12 +54,14 @@ Self-check de la imagen (sin tocar nada):
 
 ```bash
 docker run --rm --entrypoint python enviar-notificaciones -m utils.enviar_notificaciones
-# → "enviar_notificaciones v1.1.1 OK"
+# → "enviar_notificaciones v1.2.1 OK"
 ```
 
 Sin pendientes en `CARPETA_ERRORES` sale sin abrir SMTP. `RECEPTOR_CORREO`
 no hace falta (el daemon lo setea solo). Las carpetas de errores, enviados y
-logs se auto-crean.
+logs se auto-crean. Un JSON solo se archiva en `enviados/` si se enviaron todos
+sus correos; si falló uno o no había destinatario, se queda pendiente para el
+siguiente cron.
 
 ### `log_viewer`
 
@@ -181,4 +183,4 @@ argumentos corre el self-check.
 
 Esta guía es autocontenida: asume que solo tienes esta carpeta
 (`extensiones/`) y las extensiones que lista el catálogo. Para detalle de
-despliegue mira el `doc.txt` / `README.md` de cada extensión.
+despliegue mira el `README.md` de cada extensión.

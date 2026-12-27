@@ -1,6 +1,6 @@
 # utilidades-python:enviar_correo
 # Descripción: Envío de correo vía SMTP (Gmail por defecto) con soporte texto/HTML
-# __version__ = "1.0.1"
+# __version__ = "1.0.2"
 #
 # Clase principal: EmailWriter (estado: conexión SMTP viva + datos del mensaje)
 #
@@ -54,7 +54,7 @@ class EmailWriter:
             raise ValueError(
                 "Faltan env vars: EMISOR_CORREO, PASS_CORREO y/o RECEPTOR_CORREO"
             )
-        self.server = smtplib.SMTP(self.smtp_host, self.smtp_port)
+        self.server = smtplib.SMTP(self.smtp_host, self.smtp_port, timeout=30)
         self.server.ehlo()
         # Sin contexto, smtplib usa uno que NO verifica certificado ni hostname
         # (CERT_NONE): un MITM podria interceptar PASS_CORREO pese al STARTTLS.
@@ -66,7 +66,7 @@ class EmailWriter:
         mensaje.set_content(cuerpo, subtype="html" if html else "plain")
         mensaje["From"] = self.remitente
         mensaje["To"] = ", ".join(self.receptores)
-        mensaje["Subject"] = asunto
+        mensaje["Subject"] = " ".join(str(asunto).splitlines())
         return mensaje
 
     def enviar(self, asunto: str = None, cuerpo: str = None, html: bool = False) -> None:
@@ -118,6 +118,9 @@ if __name__ == "__main__":
         assert m_html["Subject"] == "s2"
         assert "<b>x</b>" in m_html.as_string()
 
+        m_multi = w._construir_mensaje("asunto\nsegunda línea", "c1", html=False)
+        assert m_multi["Subject"] == "asunto segunda línea", m_multi["Subject"]
+
         try:
             w.enviar()
             assert False, "debería haber fallado sin conectar()"
@@ -142,4 +145,4 @@ if __name__ == "__main__":
             else:
                 os.environ[k] = v
 
-    print("enviar_correo v1.0.1 OK")
+    print("enviar_correo v1.0.2 OK")

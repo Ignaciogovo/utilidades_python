@@ -1,5 +1,5 @@
 # extensiones-python:enviar_notificaciones
-# __version__ = "1.0.2"
+# __version__ = "1.1.1"
 FROM python:3.11-slim
 WORKDIR /app
 

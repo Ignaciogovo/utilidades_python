@@ -61,7 +61,7 @@ RECEPTOR_CORREO=dest1@x.com,dest2@x.com
 # Asunto y cuerpo por defecto (sobreescribibles en cada enviar())
 ASUNTO=UPS ALERTA
 TEXTO=
-# SMTP host:port · 587=STARTTLS · 465=SMTPS implícito
+# SMTP host:port · 587=STARTTLS (el código no implementa SMTPS implícito en 465)
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 ```
@@ -110,8 +110,8 @@ Importa siempre como `from utils.<utilidad> import ...`.
 
 ### Dependencias entre utilidades
 
-La mayoría son autocontenidas (solo stdlib). Solo una tiene dependencia
-interna:
+La mayoría son autocontenidas (solo stdlib). Dos tienen dependencias
+internas:
 
 | Utilidad | Depende de | Notas |
 |---|---|---|
@@ -157,7 +157,7 @@ el archivo desde el origen y vuelve a correr el self-check:
 
 ```bash
 cp /workspace/utilidades_python/utils/error_system.py mi_proyecto/utils/
-python -m utils.error_system   # debe decir v2.3.0 OK
+python -m utils.error_system   # debe decir v2.4.0 OK
 ```
 
 Si el cambio es major (p.ej. `error_system` 1.0.0 → 2.0.0), revisa la nota de
@@ -529,7 +529,7 @@ err_dest = nuevo_error(
     texto="no hay stock",
     notificar_email=True,
     contexto={"producto": "SKU-9"},
-    from_email="shop@midominio.com",  # opcional: From de este correo concreto
+    from_email="shop@midominio.com",  # opcional: se guarda en el JSON; el daemon actual no lo usa
     to_email="ops@midominio.com,oncall@midominio.com",  # opcional: To concreto (CSV)
 )
 # Sin estos campos, enviar_notificaciones cae a EMAIL_GENERICO (ver su sección).
@@ -894,10 +894,11 @@ with EmailWriter() as m:
 
 ### Ejemplo real: docker entrypoint (migración)
 
-Antes el Dockerfile vivía en `envio_correo_docker/` y ejecutaba `enviar_correo.py`
-directamente. Ahora está en `extensiones/enviar_notificaciones/` y ejecuta
-`enviar_notificaciones.py` (el orquestador). `enviar_correo.py` se usa como librería,
-no como entrypoint de contenedor.
+Históricamente, el Dockerfile vivía en `envio_correo_docker/` y ejecutaba
+`enviar_correo.py` directamente. Ahora está en
+`extensiones/enviar_notificaciones/` y ejecuta `enviar_notificaciones.py` (el
+orquestador). `enviar_correo.py` se usa como librería, no como entrypoint de
+contenedor.
 
 Ver la sección [enviar_notificaciones.py > Docker](#docker) para instrucciones actualizadas.
 
@@ -969,14 +970,20 @@ res = procesar()
      lo mueve a `ENVIADOS_DIR` igual (no dejamos basura pudriéndose en cola).
    - Por cada `error` con `notificacion.email == True`:
      - `To` = `error.to_email` (schema v1.1) si existe, si no `EMAIL_GENERICO`.
-       Si no hay ninguno → log WARNING, cuenta `sin_dest` y skip este error.
+       Si no hay ninguno → log WARNING y cuenta `fallidos`: no se envía y el fichero se queda pendiente hasta que configures un destinatario.
      - `From` = `EMISOR_CORREO` (siempre; el login SMTP es el remitente).
      - `Asunto` = `[<origen>] <TIPO>: <texto[:50]>`.
      - `Cuerpo` = `[TIPO] texto\n\nOrigen: <origen>\nContexto: <contexto>`.
      - `m.enviar(...)`. Si falla, log ERROR, cuenta `fallidos`, **continúa** con
        el resto (un fallo de SMTP no aborta el lote).
-   - Mueve el fichero procesado a `ENVIADOS_DIR` con `shutil.move`.
-6. **Resume** con `envio_control`: `ficheros X, enviados Y, fallidos Z, sin_dest W`.
+   - Mueve el fichero a `ENVIADOS_DIR` con `shutil.move` **solo si no falló ninguno** de sus envíos. Si falló uno, el JSON se queda en `CARPETA_ERRORES` y la siguiente ejecución lo reintenta completo.
+6. **Resume** con `envio_control`: `ficheros X, enviados Y, fallidos Z`.
+
+> **Reintento:** el fichero se archiva solo cuando se envió todo de verdad. En un
+> fallo parcial los correos ya enviados se mandan dos veces, pero el aviso no se
+> pierde. Sin destinatario (`to_email` ni `EMAIL_GENERICO`) también se queda
+> pendiente. Si no hay credenciales o `conectar()` falla, no se mueve nada y el
+> cron siguiente lo intenta de nuevo.
 
 ### Docker
 
@@ -996,7 +1003,9 @@ docker run --rm \
 ```
 
 Se ejecuta una sola pasada. Para repetir cada N minutos, pon el `docker run`
-dentro de un cron del host o un systemd timer.
+dentro de un cron del host o un systemd timer. Con `LOG_CONSOLE=1` en el `.env`,
+la actividad aparece en la redirección del cron (`>> /var/log/... 2>&1`); sin
+ella, `envio_control` solo escribe al fichero de log del contenedor.
 
 ### Ejemplo real: cron cada 5 minutos
 
@@ -1064,15 +1073,19 @@ python -m utils.enviar_notificaciones
   usa `EmailWriter` directamente. El daemon NO lo necesita desde v1.1.0: si no
   está seteado, lo rellena con un placeholder y usa los To reales (por error
   `to_email` o `EMAIL_GENERICO`). Setea `EMAIL_GENERICO`, no `RECEPTOR_CORREO`.
-- **Esperar reintentos** → no hay. Un envío que falla se cuenta como `fallido`
-  y el JSON se mueve a `enviados/` igual. Si necesitas reintentos, monta tu
-  lógica aparte (el helper `_iterar_envios` es un punto de extensión natural).
-- **Mover antes de confirmar el envío** → el daemon mueve tras procesar el
-  fichero completo (haya fallado o no todos sus errores). Si el proceso muere
-  a mitad, el JSON se queda en pendientes y se reintentará entero en la siguiente
-  pasada (idempotente: el destinatario puede recibir duplicados).
-- **Poner `CARPETA_ERRORES` apuntando a `enviados/`** → loop. Setea una carpeta
-  pendientes y otra `ENVIADOS_DIR` distinta (los defaults ya lo hacen bien).
+- **Esperar reintentos** → desde v1.2.0 el fichero se queda en `CARPETA_ERRORES`
+  si falla algún envío o falta destinatario, y la siguiente pasada lo reintenta
+  completo. Puede reenviar correos ya entregados; no hay estado por mensaje.
+- **Mover antes de confirmar el envío** → el daemon mueve el fichero solo si no
+  falló ninguno de sus envíos. Si el proceso muere a mitad, el JSON se queda en
+  pendientes y se reintenta entero en la siguiente pasada (puede duplicar
+  correos). Un lock en `CARPETA_ERRORES` evita que dos pasadas se solapen.
+- **JSON corrupto** → si el fichero no se puede leer, el daemon lo registra como
+  error pero no incrementa `fallidos`, por lo que puede acabar archivado en
+  `enviados/` sin procesarse. Revisa los logs si falta un aviso.
+- **Poner `ENVIADOS_DIR` igual a `CARPETA_ERRORES`** → la pasada se aborta con
+  error en el log para no borrar pendientes. Usa una carpeta distinta para
+  `ENVIADOS_DIR` (los defaults ya lo hacen bien).
 - **Esperar que se borre nada en la primera pasada** → los ficheros recién
   movidos a `enviados/` tienen `mtime = ahora`. Tienen que cumplir >24h antes
   del borrado (siguiente pasada, un día después).

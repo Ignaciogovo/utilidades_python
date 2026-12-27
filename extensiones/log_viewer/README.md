@@ -51,10 +51,17 @@ python3 -m venv .venv
 .venv/bin/python -m unittest discover -s . -v
 ```
 
-Para iniciar la web con los logs de prueba:
+Para iniciar la web con logs de ejemplo, crea una carpeta local y un log de
+prueba:
 
 ```bash
-export LOGS_DIR="$(realpath ../../pruebas/log_viewer)"
+mkdir -p /tmp/log-viewer-demo
+cat > /tmp/log-viewer-demo/demo_control.log <<'EOF'
+2026-07-16 09:30:00,123 | INFO | inicio
+2026-07-16 09:31:00,456 | ERROR | fallo de ejemplo
+EOF
+
+export LOGS_DIR=/tmp/log-viewer-demo
 export ADMIN_USERNAME=admin
 export ADMIN_PASSWORD='cambia-esto-por-una-frase-larga'
 export SECRET_KEY="$(.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(48))')"

@@ -1,19 +1,23 @@
 # utilidades-python:enviar_notificaciones
 # Descripción: Daemon one-shot que despacha JSONs de error_system por correo y los
 #              archivos en `enviados/`, borrándolos tras N horas.
-# __version__ = "1.1.1"
+# __version__ = "1.2.1"
 #
 # Four-step flow cada ejecución:
+#   0) toma un lock para evitar pasadas simultáneas
 #   1) borra viejos de ENVIADOS_DIR (mtime > RETENCION_HORAS)
 #   2) lista pendientes CARPETA_ERRORES/*errores_*.json
 #   3) envía los errores con notificacion.email=True (uno por correo)
-#   4) mueve el fichero a ENVIADOS_DIR (marcado como enviado)
+#   4) mueve el fichero a ENVIADOS_DIR solo si se enviaron todos sus correos;
+#      si falló alguno, se queda en CARPETA_ERRORES para la próxima pasada
 #
 # Configuración (variables de entorno):
 #   CARPETA_ERRORES  → carpeta de pendientes.  Default: "./notificaciones/"
 #   ENVIADOS_DIR     → subcarpeta destino.    Default: <CARPETA_ERRORES>enviados
 #   RETENCION_HORAS  → horas en enviados/ antes de borrar. Default: "24"
 #   EMAIL_GENERICO   → To por defecto si un error no trae to_email. CSV.
+#                      Sin ninguno de los dos, cuenta fallido y el JSON se queda
+#                      pendiente hasta que haya destinatario.
 #
 # SMTP: reutiliza env vars de enviar_correo (EMISOR_CORREO, PASS_CORREO, SMTP_*).
 #   RECEPTOR_CORREO no es obligatorio aquí: si no lo seteas, el daemon usa un
@@ -23,6 +27,7 @@
 #
 # API:  procesar() -> dict  ·  CLI: python -m utils.enviar_notificaciones
 
+import fcntl
 import glob
 import os
 import shutil
@@ -32,14 +37,16 @@ from .enviar_correo import EmailWriter
 from .error_system import envio_control, _reset_logger
 from .json_writer import JsonFileWriter
 
+LOCK_NAME = ".enviar_notificaciones.lock"
+
 
 def borrar_viejos(enviados_dir: str, retencion_h: int) -> int:
-    """Borra *.json de enviados_dir con mtime > retencion_h. Devuelve nº borrados."""
+    """Borra *errores_*.json de enviados_dir con mtime > retencion_h. Devuelve nº borrados."""
     if not os.path.isdir(enviados_dir):
         return 0
     cutoff = time.time() - retencion_h * 3600
     n = 0
-    for f in glob.glob(os.path.join(enviados_dir, "*.json")):
+    for f in glob.glob(os.path.join(enviados_dir, "*errores_*.json")):
         try:
             if os.stat(f).st_mtime < cutoff:
                 os.remove(f)
@@ -49,14 +56,13 @@ def borrar_viejos(enviados_dir: str, retencion_h: int) -> int:
     return n
 
 
-def _iterar_envios(ruta):
+def _iterar_envios(ruta, total=None):
     """Lee un JSON de errores y yield'a (to, asunto, cuerpo) por cada error
-    con notificacion.email=True y destinatario resolvible. Si no hay ningún
-    envío que hacer (no hay email, o no hay destino), simplemente no yield'a
-    nada — el llamador debe mover el fichero a enviados/ igual.
+    con notificacion.email=True y destinatario resolvible.
 
     Resolución de To: err.to_email (CSV) → env var EMAIL_GENERICO (CSV).
-    Si no hay ninguno, WARNING y skip este error (no yield'a).
+    Sin destino: WARNING y cuenta un fallido en `total` (si se pasa) para que
+    el fichero no se archive y se reintente cuando haya destinatario.
     """
     try:
         payload = JsonFileWriter(ruta).read()
@@ -64,7 +70,7 @@ def _iterar_envios(ruta):
         envio_control(f"no pude leer {ruta}: {e}", nivel="ERROR")
         return
 
-    if not payload or not payload.get("errores"):
+    if not isinstance(payload, dict) or not payload.get("errores"):
         return
 
     origen = payload.get("origen", "desconocido")
@@ -82,10 +88,17 @@ def _iterar_envios(ruta):
                 f"{err.get('texto', '')!r}",
                 nivel="WARNING",
             )
+            if total is not None:
+                total["fallidos"] += 1
             continue
         tipo = err.get("tipo", "info")
         texto = err.get("texto", "")
-        asunto = f"[{origen}] {tipo.upper()}: {texto[:50]}"
+        if not isinstance(texto, str):
+            texto = str(texto)
+        lineas = texto.splitlines()
+        primera = lineas[0] if lineas else ""
+        asunto = f"[{origen}] {tipo.upper()}: {primera[:50]}"
+        asunto = asunto.replace("\r", " ").replace("\n", " ")
         cuerpo = (
             f"[{tipo.upper()}] {texto}\n\n"
             f"Origen: {origen}\n"
@@ -99,54 +112,73 @@ def procesar() -> dict:
     carpeta = os.getenv("CARPETA_ERRORES", "./notificaciones/")
     enviados_dir = os.getenv("ENVIADOS_DIR") or os.path.join(carpeta, "enviados")
     retencion = int(os.getenv("RETENCION_HORAS", "24"))
+    total = {"borrados": 0, "enviados": 0, "fallidos": 0}
 
-    borrados = borrar_viejos(enviados_dir, retencion)
-    if borrados:
-        envio_control(f"borrados {borrados} viejos de enviados/", nivel="INFO")
-
-    pendientes = sorted(glob.glob(os.path.join(carpeta, "*errores_*.json")))
-    total = {"borrados": borrados, "enviados": 0, "fallidos": 0}
-
-    if not pendientes:
+    if os.path.realpath(enviados_dir) == os.path.realpath(carpeta):
+        envio_control(
+            "ENVIADOS_DIR no puede ser igual a CARPETA_ERRORES; no proceso nada",
+            nivel="ERROR",
+        )
         return total
 
-    if not (os.getenv("EMISOR_CORREO") and os.getenv("PASS_CORREO")):
-        envio_control("faltan EMISOR_CORREO / PASS_CORREO: no puedo conectar SMTP", nivel="ERROR")
+    os.makedirs(carpeta, exist_ok=True)
+    with open(os.path.join(carpeta, LOCK_NAME), "a") as lock_file:
+        try:
+            fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            envio_control("otra ejecución en curso; salto la pasada", nivel="WARNING")
+            return total
+
+        borrados = borrar_viejos(enviados_dir, retencion)
+        if borrados:
+            envio_control(f"borrados {borrados} viejos de enviados/", nivel="INFO")
+
+        pendientes = sorted(glob.glob(os.path.join(carpeta, "*errores_*.json")))
+        total["borrados"] = borrados
+
+        if not pendientes:
+            return total
+
+        if not (os.getenv("EMISOR_CORREO") and os.getenv("PASS_CORREO")):
+            envio_control("faltan EMISOR_CORREO / PASS_CORREO: no puedo conectar SMTP", nivel="ERROR")
+            return total
+
+        # EmailWriter.__init__ requiere RECEPTOR_CORREO no-vacío para conectar(); los
+        # To reales llegan por error (to_email) o EMAIL_GENERICO, y se sobrescriben
+        # en m.receptores antes de cada enviar(). Sin setdefault, conectar() revienta.
+        os.environ.setdefault("RECEPTOR_CORREO", "noreply@localhost")
+
+        with EmailWriter() as m:
+            m.conectar()
+            for ruta in pendientes:
+                fallos_antes = total["fallidos"]
+                for destinos, asunto, cuerpo in _iterar_envios(ruta, total):
+                    m.receptores = destinos
+                    try:
+                        m.enviar(asunto, cuerpo)
+                        total["enviados"] += 1
+                        envio_control(f"enviado a {destinos} — {asunto}", nivel="INFO")
+                    except Exception as e:
+                        total["fallidos"] += 1
+                        envio_control(f"falló envío a {destinos}: {e}", nivel="ERROR")
+                # archivar solo si se enviaron todos: si falló uno, el JSON sigue en
+                # CARPETA_ERRORES y la próxima pasada lo reintenta
+                if total["fallidos"] == fallos_antes:
+                    os.makedirs(enviados_dir, exist_ok=True)
+                    shutil.move(ruta, os.path.join(enviados_dir, os.path.basename(ruta)))
+
+        envio_control(
+            f"pasada completa: {len(pendientes)} ficheros, "
+            f"{total['enviados']} enviados, {total['fallidos']} fallidos",
+            nivel="INFO",
+        )
         return total
-
-    # EmailWriter.__init__ requiere RECEPTOR_CORREO no-vacío para conectar(); los
-    # To reales llegan por error (to_email) o EMAIL_GENERICO, y se sobrescriben
-    # en m.receptores antes de cada enviar(). Sin setdefault, conectar() revienta.
-    os.environ.setdefault("RECEPTOR_CORREO", "noreply@localhost")
-
-    with EmailWriter() as m:
-        m.conectar()
-        for ruta in pendientes:
-            for destinos, asunto, cuerpo in _iterar_envios(ruta):
-                m.receptores = destinos
-                try:
-                    m.enviar(asunto, cuerpo)
-                    total["enviados"] += 1
-                    envio_control(f"enviado a {destinos} — {asunto}", nivel="INFO")
-                except Exception as e:
-                    total["fallidos"] += 1
-                    envio_control(f"falló envío a {destinos}: {e}", nivel="ERROR")
-            # marcar como enviado = mover a enviados/ (se crea sola si hace falta)
-            os.makedirs(enviados_dir, exist_ok=True)
-            shutil.move(ruta, os.path.join(enviados_dir, os.path.basename(ruta)))
-
-    envio_control(
-        f"pasada completa: {len(pendientes)} ficheros, "
-        f"{total['enviados']} enviados, {total['fallidos']} fallidos",
-        nivel="INFO",
-    )
-    return total
 
 
 if __name__ == "__main__":
     """Self-check sin red. Cubre: sin pendientes, envío normal, fallback a
-    EMAIL_GENERICO, sin destino, borrado de viejos, sin creds, y el fix del
-    RECEPTOR_CORREO (con SMTP real mockeado vía unittest.mock)."""
+    EMAIL_GENERICO, sin destino, borrado de viejos, sin creds, el fix del
+    RECEPTOR_CORREO (SMTP real mockeado) y el reintento si falla un envío."""
     import tempfile
     import unittest.mock as mock
 
@@ -172,12 +204,15 @@ if __name__ == "__main__":
 
         # stub EmailWriter: captura envíos sin abrir socket
         class _Stub:
-            def __init__(self): self.receptores = []; self.envios = []; self.on = False
+            def __init__(self, fallar=False):
+                self.receptores = []; self.envios = []; self.on = False
+                self.fallar = fallar
             def __enter__(self): return self
             def __exit__(self, *a): self.on = False
             def conectar(self): self.on = True
             def enviar(self, asunto=None, cuerpo=None, html=False):
                 if not self.on: raise RuntimeError("no conectado")
+                if self.fallar: raise RuntimeError("smtp caído")
                 self.envios.append((list(self.receptores), asunto, cuerpo))
 
         original = mod.EmailWriter
@@ -221,7 +256,8 @@ if __name__ == "__main__":
             assert not glob.glob(os.path.join(os.environ["CARPETA_ERRORES"], "errores_*.json"))
             assert len(os.listdir(os.environ["ENVIADOS_DIR"])) == 2
 
-            # 3. sin destino (sin to_email y EMAIL_GENERICO quitada) → no envía, pero mueve
+            # 3. sin destino (sin to_email y EMAIL_GENERICO quitada) → cuenta fallido
+            #    y se queda pendiente para cuando exista destinatario
             os.environ.pop("EMAIL_GENERICO", None)
             JW(os.path.join(os.environ["CARPETA_ERRORES"], "errores_3.json")).write({
                 "schema_version": "1.0", "timestamp_creacion": "t", "origen": "appC",
@@ -229,20 +265,21 @@ if __name__ == "__main__":
             })
             stub2 = _Stub()
             res = _run_with_stub(stub2)
-            assert res["enviados"] == 0, res
+            assert res["fallidos"] == 1 and res["enviados"] == 0, res
             assert len(stub2.envios) == 0, stub2.envios
-            assert not glob.glob(os.path.join(os.environ["CARPETA_ERRORES"], "errores_*.json"))
+            pendiente3 = os.path.join(os.environ["CARPETA_ERRORES"], "errores_3.json")
+            assert os.path.isfile(pendiente3)
+            os.remove(pendiente3)  # aislar el test 4
             os.environ["EMAIL_GENERICO"] = "generico@x.com"
 
             # 4. borrado de viejos: mtime hace 48h → se borra; los recientes se quedan
-            viejo = os.path.join(os.environ["ENVIADOS_DIR"], "errores_3.json")
+            viejo = os.path.join(os.environ["ENVIADOS_DIR"], "errores_2.json")
             old = time.time() - 48 * 3600
             os.utime(viejo, (old, old))
             res = mod.procesar()  # sin pendientes, no conecta, solo borra viejos
             assert res["borrados"] == 1, res
             assert not os.path.isfile(viejo)
             assert os.path.isfile(os.path.join(os.environ["ENVIADOS_DIR"], "errores_1.json"))
-            assert os.path.isfile(os.path.join(os.environ["ENVIADOS_DIR"], "errores_2.json"))
 
             # 5. sin creds → se queja y NO mueve pendientes (esperan siguiente pasada)
             os.environ.pop("EMISOR_CORREO", None)
@@ -265,7 +302,7 @@ if __name__ == "__main__":
 
             smtp_calls = {"login_args": None, "sendmail_calls": []}
             class _MockSMTP:
-                def __init__(self, host, port): pass
+                def __init__(self, host, port, timeout=None): pass
                 def ehlo(self): pass
                 def starttls(self, context=None):
                     assert context is not None and context.check_hostname
@@ -291,6 +328,16 @@ if __name__ == "__main__":
             # el fichero se movió a enviados/
             assert not glob.glob(os.path.join(os.environ["CARPETA_ERRORES"], "errores_*.json"))
 
+            # 7. fallo SMTP -> NO se archiva; queda pendiente para la próxima pasada
+            JW(os.path.join(os.environ["CARPETA_ERRORES"], "errores_5.json")).write({
+                "schema_version": "1.0", "timestamp_creacion": "t", "origen": "appE",
+                "errores": [nuevo_error("stop", "smtp caído", notificar_email=True,
+                                       to_email="x@y.com")],
+            })
+            res = _run_with_stub(_Stub(fallar=True))
+            assert res["fallidos"] == 1, res
+            assert glob.glob(os.path.join(os.environ["CARPETA_ERRORES"], "errores_5.json"))
+
         finally:
             mod.EmailWriter = original
             _reset_logger()
@@ -300,4 +347,4 @@ if __name__ == "__main__":
                 else:
                     os.environ[k] = v
 
-    print("enviar_notificaciones v1.1.1 OK")
+    print("enviar_notificaciones v1.2.1 OK")
