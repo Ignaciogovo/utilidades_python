@@ -2,6 +2,10 @@
 
 Historial de cambios del repositorio. Las entradas más recientes van arriba.
 
+### json_writer 1.0.1 — escritura atómica
+
+- `utils/json_writer.py` **v1.0.1**: escritura atómica (temporal + `os.replace`), interfaz intacta.
+
 ### enviar_notificaciones 1.2.1 — despacho seguro
 
 - `utils/enviar_notificaciones.py` **v1.2.1**: asunto en una sola línea (primeras 50 letras del texto); no borra pendientes si `ENVIADOS_DIR` coincide con `CARPETA_ERRORES`; borra en `enviados/` solo `*errores_*.json`; ignora payloads que no sean objetos; lock de fichero para evitar pasadas simultáneas.
