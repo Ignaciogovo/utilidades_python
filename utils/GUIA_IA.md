@@ -21,8 +21,8 @@ las use en un proyecto que ya las tenga copiadas en su propio `utils/`.
 | `json_writer` | 1.0.0 | `JsonFileWriter` | JSON con creación de carpetas padre y `append` dict/list |
 | `error_system` | 2.4.0 | `nuevo_error`, `registrar_errores`, `envio_control` | Errores unificados (schema v1.1) y trazas de control con rotación a histórico |
 | `time_utils` | 1.0.0 | `convert_str_en_fecha`, `convert_fecha_en_str`, `es_fecha_valida` | Fechas `YYYYMMDD` (compacto) ↔ `date` y validación |
-| `enviar_correo` | 1.0.0 | `EmailWriter` | SMTP con STARTTLS, texto/HTML, context manager, config por env vars |
-| `enviar_notificaciones` | 1.1.0 | `procesar()` | One-shot: despacha JSONs de error_system por correo, los mueve a enviados/ y los borra tras 24h |
+| `enviar_correo` | 1.0.2 | `EmailWriter` | SMTP con STARTTLS (timeout 30s), texto/HTML, context manager, config por env vars |
+| `enviar_notificaciones` | 1.2.1 | `procesar()` | One-shot con lock: despacha JSONs de error_system por correo; archiva en enviados/ solo los que se enviaron todos, y los borra tras 24h |
 | `check_updates` | 1.0.0 | (CLI) `python utils/check_updates.py <origen> <destino>` | Detectar actualizaciones entre repos |
 
 ## API mínima por utilidad
@@ -88,7 +88,7 @@ err = nuevo_error(
     notificar_log=True,
     notificar_bbdd=False,
     contexto={"fichero": "x.csv"},
-    from_email="app@x.com",  # opcional (v1.1); lo usa enviar_notificaciones si presente
+    from_email="app@x.com",  # opcional (v1.1); se conserva en el JSON, pero el daemon usa EMISOR_CORREO
     to_email="devs@x.com",   # opcional (v1.1); si no, daemon cae a EMAIL_GENERICO
 )
 
@@ -137,7 +137,7 @@ envio_control("fallo grave", nivel="ERROR")      # se escribe si LOG_NIVEL <= ER
 - Cambios no breaking. Backward compatible con JSONs legacy.
 - `registrar_errores(origen=None)` ahora cae a `os.getenv("PROYECTO", "desconocido")`. Antes era siempre literal `"desconocido"`. Pasar origen explícito sigue ganando.
 - `nuevo_error(...)` gana `from_email` y `to_email` opciones (CSV). Solo se añaden al dict del error si se pasan (`None` por defecto). `validar_error` no las exige.
-- `enviar_notificaciones` (v1.1.0) las consume si presentes: si un error trae `to_email`, ese es el destinatario; si no, cae a env var `EMAIL_GENERICO`.
+- `enviar_notificaciones` (v1.1.0+) consume `to_email` si está presente; si no, cae a env var `EMAIL_GENERICO`. `from_email` se conserva en el JSON, pero el daemon actual no lo usa: el remitente SMTP es siempre `EMISOR_CORREO`.
 - Setea `PROYECTO` en tu `.env` con el nombre de tu proyecto (lo verás en el campo `origen` de cada JSON).
 
 #### Migración 2.2.1 → 2.3.0 (`LOG_PREFIJO`)
@@ -201,12 +201,15 @@ Levanta `ValueError` si `conectar()` se llama sin `EMISOR_CORREO`/`PASS_CORREO`/
 from utils.enviar_notificaciones import procesar
 
 # Una pasada: borra viejos de ENVIADOS_DIR (> RETENCION_HORAS), lee
-# CARPETA_ERRORES/*errores_*.json, envía los notificacion.email=True y los
-# mueve a ENVIADOS_DIR. Sin pendientes → sale sin abrir SMTP.
+# CARPETA_ERRORES/*errores_*.json, envía los notificacion.email=True y mueve
+# cada fichero a ENVIADOS_DIR SOLO si se enviaron todos sus correos: si falló
+# uno (o no había destinatario), el JSON se queda en CARPETA_ERRORES para la
+# próxima pasada.
+# Sin pendientes → sale sin abrir SMTP.
 res = procesar()  # {"borrados": int, "enviados": int, "fallidos": int}
 ```
 
-Trazas via `envio_control` (hereda `RUTA_CONTROL`, `LOG_NIVEL`, ...). Self-check sin red (stub de `EmailWriter`). Pensado para cron/systemd (one-shot, sin bucle).
+Trazas via `envio_control` (hereda `RUTA_CONTROL`, `LOG_NIVEL`, ...). Self-check sin red (stub de `EmailWriter`). Pensado para cron/systemd (one-shot, sin bucle): si un envío falla, la siguiente ejecución reintenta el fichero completo.
 
 ### `check_updates` (diseñado como CLI, también importable)
 
@@ -230,9 +233,9 @@ Salida: tabla con estados `OK` / `DESACTUALIZADO` / `FALTA_EN_DESTINO` / `MAS_NU
 | `LOG_BACKUPS` | `error_system` (log) | `4` | Nº de rotaciones conservadas (90×4 ≈ 360 días) |
 | `LOG_FMT` | `error_system` (log) | `%(asctime)s \| %(levelname)s \| %(message)s` | Formato de línea (logging.Formatter) |
 | `LOG_CONSOLE` | `error_system` (log) | `0` | `1` → emitir también a stderr |
-| `ENVIADOS_DIR` | `enviar_notificaciones` | `<CARPETA_ERRORES>/enviados` | Subcarpeta destino tras procesar un JSON |
+| `ENVIADOS_DIR` | `enviar_notificaciones` | `<CARPETA_ERRORES>/enviados` | Subcarpeta destino; un JSON entra solo si se enviaron todos sus correos |
 | `RETENCION_HORAS` | `enviar_notificaciones` | `24` | Horas mínimas en `ENVIADOS_DIR` antes de borrar |
-| `EMAIL_GENERICO` | `enviar_notificaciones` | — | `To` por defecto si un error no trae `to_email` (CSV) |
+| `EMAIL_GENERICO` | `enviar_notificaciones` | — | `To` por defecto si un error no trae `to_email` (CSV). Sin ninguno de los dos, el JSON queda pendiente |
 | `EMISOR_CORREO` | `enviar_correo`, `enviar_notificaciones` | — | Remitente SMTP (obligatorio) |
 | `PASS_CORREO` | `enviar_correo`, `enviar_notificaciones` | — | App password de Gmail (obligatorio) |
 | `RECEPTOR_CORREO` | `enviar_correo` | — | CSV de destinatarios (obligatorio para `EmailWriter` directo; el daemon ignora este y usa por-error `to_email`/`EMAIL_GENERICO`) |

@@ -2,102 +2,120 @@
 
 ## Contexto del proyecto
 
-Repositorio raíz de utilidades Python reutilizables, pensadas para **copiarse
-archivo a archivo** en otros proyectos personales (no es un paquete instalable).
+Repositorio raíz de utilidades Python reutilizables pensadas para **copiarse
+archivo a archivo** en otros proyectos personales (no es un paquete instalable),
+más extensiones Docker que las complementan.
 
-**Dónde está cada cosa:**
-- `utils/` → las utilidades. Cada `.py` es autocontenido, solo usa stdlib,
-  y se importa como `from utils.nombre import ...`.
-- `utils/GUIA_IA.md` → referencia rápida de la API de cada utilidad y catálogo
-  de módulos. **Debe estar siempre actualizada**: la IA la usa para entender
-  las utilidades sin leer cada `.py`. Cualquier cambio en un archivo de
-  `utils/` debe reflejarse aquí.
-- `TUTORIAL.md` → guía de implementación para el usuario (instalación, API
-  completa, ejemplos reales, errores comunes). **Debe estar siempre
-  actualizada** cuando cambie el comportamiento o la API pública.
-- `README.md` → overview + quickstart + schema + changelog.
-- `extensiones/` → contenedores Docker que complementan las utilidades;
-  catálogo en `extensiones/README.md`; referencia rápida para IAs en
-  `extensiones/GUIA_IA.md` (mantener actualizada como la de `utils/`).
-  Cada extensión versiona su `Dockerfile` (`# extensiones-python:nombre` +
-  `# __version__`); `extensiones/check_updates.py` compara copias.
-- `extensiones/enviar_notificaciones/` → contenedor one-shot para despachar notificaciones.
-- `extensiones/log_viewer/` → visor web de logs.
-- `extensiones/check_vulnerabilidades/` → escáner one-shot de vulnerabilidades de imágenes Docker.
+Arquitectura y flujos: [`docs/arquitectura.md`](docs/arquitectura.md).
+Operación y diagnóstico: [`docs/operacion.md`](docs/operacion.md).
 
-Convenciones al tocar un `.py` de `utils/` (no romperlas; las extensiones son
-aplicaciones independientes):
+## Organización del repositorio
+
+- `utils/` — utilidades Python copiables. Cada `.py` usa solo stdlib y se
+  importa como `from utils.nombre import ...`.
+- `utils/GUIA_IA.md` — referencia rápida de la API y variables de entorno.
+  **Mantener actualizada** al cambiar cualquier archivo de `utils/`.
+- `TUTORIAL.md` — guía de uso para el usuario (instalación, API completa,
+  ejemplos reales, errores comunes). **Mantener actualizada** cuando cambie el
+  comportamiento o la API pública.
+- `extensiones/` — contenedores y servicios Docker independientes. Catálogo en
+  `extensiones/README.md`; referencia para IAs en `extensiones/GUIA_IA.md`.
+- `docs/` — arquitectura y operación del repositorio.
+- `scripts/validar.sh` — ejecuta todos los self-checks y tests disponibles.
+- `README.md` — overview, quickstart, schema y limitaciones.
+- `CHANGELOG.md` — historial de cambios. No inventar versiones ni entradas.
+
+## Dependencias internas de `utils/`
+
+- `error_system` → `json_writer`.
+- `enviar_notificaciones` → `enviar_correo`, `error_system`, `json_writer`.
+- El resto (`csv_writer`, `text_writer`, `json_writer`, `time_utils`,
+  `enviar_correo`, `check_updates`) es autocontenido.
+
+## Convenciones al tocar `utils/`
+
 - Cabecera estándar: `# utilidades-python:nombre` + `# __version__ = "X.Y.Z"`.
-  `check_updates` lee esta cabecera → al cambiar comportamiento, bump de versión.
+  `check_updates` lee esa cabecera: haz bump de versión al cambiar
+  comportamiento (SemVer simple).
 - Solo stdlib, sin dependencias externas (mantener portable).
-- Configuración por env vars cuando aplique, no args del CLI salvo `check_updates`.
-- Debe tener un **self-check ejecutable**: `python -m utils.nombre`.
-  Correrlo antes de cerrar cualquier cambio en la utilidad.
+- Configuración por variables de entorno, no por argumentos del CLI salvo
+  `check_updates`.
+- Debe conservar un **self-check ejecutable**: `python -m utils.nombre`.
 - No quitar la cabecera ni el `# __version__`.
+- Si cambias comportamiento o API, actualiza `TUTORIAL.md`, `utils/GUIA_IA.md`
+  y `CHANGELOG.md`.
 
-Env vars que usan las utilidades: `CARPETA_ERRORES`
-(`error_system`); `RUTA_CONTROL`, `LOG_HISTORICO_DIR`, `LOG_NIVEL`,
-`LOG_ROTACION_DIAS`, `LOG_BACKUPS`, `LOG_FMT`, `LOG_CONSOLE`
-(`error_system` — log de control, vía stdlib `logging` + `TimedRotatingFileHandler`);
-`EMISOR_CORREO`,
-`PASS_CORREO`, `RECEPTOR_CORREO`, `ASUNTO`, `TEXTO`, `SMTP_HOST`,
-`SMTP_PORT` (`enviar_correo`).
----
+Variables de entorno principales: `CARPETA_ERRORES`, `PROYECTO`, `LOG_PREFIJO`,
+`RUTA_CONTROL`, `LOG_HISTORICO_DIR`, `LOG_NIVEL`, `LOG_ROTACION_DIAS`,
+`LOG_BACKUPS`, `LOG_FMT`, `LOG_CONSOLE` (`error_system`); `EMISOR_CORREO`,
+`PASS_CORREO`, `RECEPTOR_CORREO`, `ASUNTO`, `TEXTO`, `SMTP_HOST`, `SMTP_PORT`
+(`enviar_correo`); `EMAIL_GENERICO`, `ENVIADOS_DIR`, `RETENCION_HORAS`
+(`enviar_notificaciones`). Lista completa y defaults en `utils/GUIA_IA.md`.
 
-## 1. Flujo de Trabajo por Fases
+## Convenciones al tocar `extensiones/`
 
-### Estructura de Ramas
-- `main` → producción estable
-- `develop` → integración de fases completadas
-- `feature/fase-X-descripcion` → desarrollo de cada fase
+- Cada subcarpeta es una extensión independiente; se copia la carpeta entera.
+- Toda extensión tiene un `Dockerfile` con la cabecera
+  `# extensiones-python:nombre` + `# __version__ = "X.Y.Z"`. Bump cuando
+  cambie cualquier archivo que entre en la imagen, incluidos los `utils/`
+  copiados en el build.
+- Configuración por `.env`; credenciales nunca en la imagen ni en el repo.
+- Cada extensión tiene su propio `README.md` y su self-check; ejecútalo antes
+  de cerrar un cambio.
+- Las dependencias propias de una extensión no se instalan en `utils/`.
 
-### Proceso por Fase
-1. Crear rama `feature/fase-X-descripcion` desde `develop`
-2. Dividir fase en **todos** específicos (el usuario los define)
-3. Trabajar cada todo con autonomía
-4. Al completar un todo → preguntar antes de continuar
-5. Al completar la fase → esperar validación explícita del usuario
-6. Validación completada → merge a `develop`
+## Comandos habituales
 
-### Regla de Oro
-**Ninguna fase está completa hasta que el usuario lo confirme explícitamente.**
-Sin validación del usuario = sin merge, sin avanzar.
+Validación completa:
 
----
+```bash
+./scripts/validar.sh
+```
 
-## 2. Autonomía y Comunicación
+Self-checks individuales:
 
-### Dentro de un Todo
-- **Autonomía total** para implementar
-- Tomar decisiones técnicas (estructura, librerías, patrones)
-- Hacer commits intermedios si es necesario
+```bash
+python -m utils.csv_writer
+python -m utils.text_writer
+python -m utils.json_writer
+python -m utils.error_system
+python -m utils.time_utils
+python -m utils.enviar_correo
+python -m utils.enviar_notificaciones
+python -m utils.check_updates
+python extensiones/check_updates.py
+PYTHONPATH=. python extensiones/check_vulnerabilidades/scanner.py --self-check
+```
 
-### Entre Todos o Fases
-- **OBLIGATORIO preguntar** antes de:
-  - Pasar al siguiente todo
-  - Iniciar nueva fase
-  - Cambiar arquitectura o diseño
-  - Modificar archivos críticos sin contexto
+Tests de `log_viewer` (requieren Flask instalado o un venv con
+`extensiones/log_viewer/requirements.txt`):
 
-### Planes Detallados
-- **Siempre mostrar plan detallado antes de ejecutar**
-- Incluir: qué se va a hacer, por qué, archivos afectados
-- Esperar confirmación antes de proceder
+```bash
+cd extensiones/log_viewer && python -m unittest discover -s . -v
+```
 
----
+Comparar copias en otro proyecto:
 
-## 3. Reglas de seguridad
-- Nunca hardcodear secretos, tokens o credenciales en el código.
-- Nunca hacer commit de archivos `.env`.
-- Antes de instalar una dependencia nueva, verificar que sea necesaria y de fuente confiable.
-- No ejecutar `git push --force` sobre ramas compartidas (`master`/`develop`) sin confirmación explícita.
+```bash
+python utils/check_updates.py <origen_utils> <destino_utils>
+python extensiones/check_updates.py <origen_extensiones> <destino_extensiones>
+```
 
-## 4. Uso de herramientas
-- Usar **codebase-memory-mcp** para preguntas estructurales (dónde se llama X, impacto de cambiar Y)
-  en vez de grep/leer archivo por archivo cuando el proyecto ya esté indexado.
-- **Ponytail** está activo en modo `full` por defecto: prioriza soluciones simples,
-  evita añadir dependencias o abstracciones no solicitadas.
+## Restricciones
 
-## 5. Flujo de trabajo (commits)
-- Commits pequeños y descriptivos, alineados a un todo.
-- Antes de cerrar un todo o fase, correr los tests si existen.
+- Nunca hardcodear secretos, tokens o credenciales.
+- Nunca versionar `.env`, logs, notificaciones, estado ni `__pycache__`.
+- No mover archivos de `utils/` o `extensiones/` sin comprobar imports,
+  Dockerfiles, `compose.yaml`, `check_updates` y documentación.
+- No ejecutar `git push --force` sobre `main`/`develop` sin confirmación.
+- No hacer `git add` ni `git commit` sin autorización expresa.
+- Los commits son pequeños y descriptivos, alineados a un todo.
+
+## Flujo de trabajo por fases
+
+- `main` → producción estable; `develop` → integración; ramas
+  `feature/fase-X-descripcion` desde `develop` solo con autorización.
+- Trabajar cada todo con autonomía; preguntar antes de pasar al siguiente todo
+  o iniciar una fase nueva.
+- Ninguna fase está completa hasta validación explícita del usuario; no hacer
+  merge sin autorización.
