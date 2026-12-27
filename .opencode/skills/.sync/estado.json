@@ -1,0 +1,809 @@
+{
+  "schema": 1,
+  "commit": "9fc87a8d18669f00a8ccca16011b7e53e4c15cfe",
+  "dirty": true,
+  "unidades": {
+    "check_updates": {
+      "tipo": "utilidad",
+      "archivo": "utils/check_updates.py",
+      "version": "1.0.0",
+      "hash": "8945eab9874ac936a1b5f82f696501724b67b3608aa2c34d78ad2f36325679c1",
+      "descripcion": "Compara versiones de utilidades entre el repo origen y un proyecto destino",
+      "api": [
+        {
+          "tipo": "constante",
+          "nombre": "VERSION_RE",
+          "valor": "re.compile('__version__\\\\s*=\\\\s*[\"\\\\\\']([\\\\d.]+)[\"\\\\\\']')"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "parse_version",
+          "firma": "parse_version(v: str) -> Tuple[int, ...]"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "extract_version",
+          "firma": "extract_version(filepath: str) -> Optional[str]"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "find_utilities",
+          "firma": "find_utilities(source_dir: str) -> Dict[str, str]"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "compare",
+          "firma": "compare(source_dir: str, dest_dir: str) -> List[Tuple[str, str, str, str]]"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "print_report",
+          "firma": "print_report(source_dir: str, dest_dir: str, rows: List[Tuple[str, str, str, str]]) -> int"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "main",
+          "firma": "main(argv: List[str]) -> int"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "self_check",
+          "firma": "self_check() -> None"
+        }
+      ],
+      "env": [],
+      "dependencias": {
+        "internas": [],
+        "externas": []
+      },
+      "self_check": true
+    },
+    "csv_writer": {
+      "tipo": "utilidad",
+      "archivo": "utils/csv_writer.py",
+      "version": "1.0.0",
+      "hash": "411cbae241d10d1d75ddbef7542c97916bfa8fd7c5fa4627c081cb24990bb550",
+      "descripcion": "Escritura/lectura simple de CSV con control de cabeceras y modos",
+      "api": [
+        {
+          "tipo": "clase",
+          "nombre": "CSVWriter",
+          "metodos": [
+            {
+              "nombre": "write_data",
+              "firma": "write_data(self, data: List[Any], mode: str = 'w') -> None"
+            },
+            {
+              "nombre": "add_row",
+              "firma": "add_row(self, row: List[Any]) -> None"
+            },
+            {
+              "nombre": "is_empty_csv",
+              "firma": "is_empty_csv(self) -> bool"
+            },
+            {
+              "nombre": "clear_file",
+              "firma": "clear_file(self) -> None"
+            },
+            {
+              "nombre": "read_all",
+              "firma": "read_all(self) -> List[Dict[str, Any]]"
+            }
+          ]
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "exportar_csv",
+          "firma": "exportar_csv(filename: str, datos: List[Any], cabecera: Optional[List[str]] = None, modo: str = 'sobrescribir') -> bool"
+        }
+      ],
+      "env": [],
+      "dependencias": {
+        "internas": [],
+        "externas": []
+      },
+      "self_check": true
+    },
+    "enviar_correo": {
+      "tipo": "utilidad",
+      "archivo": "utils/enviar_correo.py",
+      "version": "1.0.2",
+      "hash": "fbe6a4e32afb48bb74804ad2caa7bcec2d60c3e36c0bbc94cd807a3ef69632f1",
+      "descripcion": "Envío de correo vía SMTP (Gmail por defecto) con soporte texto/HTML",
+      "api": [
+        {
+          "tipo": "clase",
+          "nombre": "EmailWriter",
+          "metodos": [
+            {
+              "nombre": "conectar",
+              "firma": "conectar(self) -> None"
+            },
+            {
+              "nombre": "enviar",
+              "firma": "enviar(self, asunto: str = None, cuerpo: str = None, html: bool = False) -> None"
+            },
+            {
+              "nombre": "cerrar",
+              "firma": "cerrar(self) -> None"
+            }
+          ]
+        }
+      ],
+      "env": [
+        {
+          "nombre": "ASUNTO",
+          "default": "'UPS ALERTA'"
+        },
+        {
+          "nombre": "EMISOR_CORREO",
+          "default": "''"
+        },
+        {
+          "nombre": "PASS_CORREO",
+          "default": "''"
+        },
+        {
+          "nombre": "RECEPTOR_CORREO",
+          "default": "''"
+        },
+        {
+          "nombre": "SMTP_HOST",
+          "default": "'smtp.gmail.com'"
+        },
+        {
+          "nombre": "SMTP_PORT",
+          "default": "'587'"
+        },
+        {
+          "nombre": "TEXTO",
+          "default": "''"
+        }
+      ],
+      "dependencias": {
+        "internas": [],
+        "externas": []
+      },
+      "self_check": true
+    },
+    "enviar_notificaciones": {
+      "tipo": "utilidad",
+      "archivo": "utils/enviar_notificaciones.py",
+      "version": "1.2.1",
+      "hash": "020c038f1ca87df0a884344ee19beef750f0add668de38cb9ad738a619a398f9",
+      "descripcion": "Daemon one-shot que despacha JSONs de error_system por correo y los archivos en `enviados/`, borrándolos tras N horas.",
+      "api": [
+        {
+          "tipo": "constante",
+          "nombre": "LOCK_NAME",
+          "valor": "'.enviar_notificaciones.lock'"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "borrar_viejos",
+          "firma": "borrar_viejos(enviados_dir: str, retencion_h: int) -> int"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "procesar",
+          "firma": "procesar() -> dict"
+        }
+      ],
+      "env": [
+        {
+          "nombre": "CARPETA_ERRORES",
+          "default": "'./notificaciones/'"
+        },
+        {
+          "nombre": "EMAIL_GENERICO",
+          "default": "''"
+        },
+        {
+          "nombre": "EMISOR_CORREO",
+          "default": null
+        },
+        {
+          "nombre": "ENVIADOS_DIR",
+          "default": null
+        },
+        {
+          "nombre": "PASS_CORREO",
+          "default": null
+        },
+        {
+          "nombre": "RECEPTOR_CORREO",
+          "default": "'noreply@localhost'"
+        },
+        {
+          "nombre": "RETENCION_HORAS",
+          "default": "'24'"
+        },
+        {
+          "nombre": "RUTA_CONTROL",
+          "default": null
+        }
+      ],
+      "dependencias": {
+        "internas": [
+          "enviar_correo",
+          "error_system",
+          "json_writer"
+        ],
+        "externas": []
+      },
+      "self_check": true
+    },
+    "error_system": {
+      "tipo": "utilidad",
+      "archivo": "utils/error_system.py",
+      "version": "2.4.0",
+      "hash": "aff199785b5ef038d1584d763d5bd18a79635b0900eebb369a93a5d76d225cef",
+      "descripcion": "Sistema unificado de gestión de errores y logs (validación + registro + consulta + trazas de control)",
+      "api": [
+        {
+          "tipo": "constante",
+          "nombre": "SCHEMA_VERSION",
+          "valor": "'1.0'"
+        },
+        {
+          "tipo": "constante",
+          "nombre": "TIPOS_VALIDOS",
+          "valor": "('aviso', 'stop', 'info')"
+        },
+        {
+          "tipo": "constante",
+          "nombre": "CAMPOS_OBLIGATORIOS",
+          "valor": "('tipo', 'texto', 'timestamp', 'dia')"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "envio_control",
+          "firma": "envio_control(texto: str, nivel: str = 'INFO') -> None"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "validar_error",
+          "firma": "validar_error(error: dict) -> bool"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "nuevo_error",
+          "firma": "nuevo_error(tipo: str, texto: str, notificar_email: bool = False, notificar_log: bool = False, notificar_bbdd: bool = False, contexto: Optional[dict] = None, from_email: Optional[str] = None, to_email: Optional[str] = None) -> dict"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "fdatos_keys_errores",
+          "firma": "fdatos_keys_errores(lista_errores: list, de_key: str) -> list"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "registrar_errores",
+          "firma": "registrar_errores(sistema: dict, errores: list, origen: Optional[str] = None, carpeta: Optional[str] = None) -> Optional[str]"
+        }
+      ],
+      "env": [
+        {
+          "nombre": "CARPETA_ERRORES",
+          "default": "'./notificaciones/'"
+        },
+        {
+          "nombre": "LOG_BACKUPS",
+          "default": "'4'"
+        },
+        {
+          "nombre": "LOG_CONSOLE",
+          "default": "'0'"
+        },
+        {
+          "nombre": "LOG_FMT",
+          "default": "'%(asctime)s | %(levelname)s | %(message)s'"
+        },
+        {
+          "nombre": "LOG_HISTORICO_DIR",
+          "default": null
+        },
+        {
+          "nombre": "LOG_NIVEL",
+          "default": "'INFO'"
+        },
+        {
+          "nombre": "LOG_PREFIJO",
+          "default": "''"
+        },
+        {
+          "nombre": "LOG_ROTACION_DIAS",
+          "default": "'90'"
+        },
+        {
+          "nombre": "PROYECTO",
+          "default": "'desconocido'"
+        },
+        {
+          "nombre": "RUTA_CONTROL",
+          "default": null
+        }
+      ],
+      "dependencias": {
+        "internas": [
+          "json_writer"
+        ],
+        "externas": []
+      },
+      "self_check": true
+    },
+    "json_writer": {
+      "tipo": "utilidad",
+      "archivo": "utils/json_writer.py",
+      "version": "1.0.0",
+      "hash": "aaa73fb8efc6c9269f98ab8089e2992e0274bd80b73ee399f2f025dcb30bb43d",
+      "descripcion": "Escritura/lectura simple de JSON con creación automática de carpetas",
+      "api": [
+        {
+          "tipo": "clase",
+          "nombre": "JsonFileWriter",
+          "metodos": [
+            {
+              "nombre": "write",
+              "firma": "write(self, data: Any) -> None"
+            },
+            {
+              "nombre": "read",
+              "firma": "read(self) -> Any"
+            },
+            {
+              "nombre": "append",
+              "firma": "append(self, data: Union[list, dict]) -> None"
+            }
+          ]
+        }
+      ],
+      "env": [],
+      "dependencias": {
+        "internas": [],
+        "externas": []
+      },
+      "self_check": true
+    },
+    "text_writer": {
+      "tipo": "utilidad",
+      "archivo": "utils/text_writer.py",
+      "version": "1.0.1",
+      "hash": "ae20083a8117eac24bf997d1ef0e8c060a49d57932ee5a71efa9819483c44f7a",
+      "descripcion": "Escritura/append simple de ficheros de texto plano",
+      "api": [
+        {
+          "tipo": "clase",
+          "nombre": "TextFileWriter",
+          "metodos": [
+            {
+              "nombre": "write_data",
+              "firma": "write_data(self, data: str, mode: str = 'w') -> None"
+            },
+            {
+              "nombre": "add_line",
+              "firma": "add_line(self, line: str) -> None"
+            },
+            {
+              "nombre": "clear_file",
+              "firma": "clear_file(self) -> None"
+            },
+            {
+              "nombre": "read_all",
+              "firma": "read_all(self) -> str"
+            }
+          ]
+        }
+      ],
+      "env": [],
+      "dependencias": {
+        "internas": [],
+        "externas": []
+      },
+      "self_check": true
+    },
+    "time_utils": {
+      "tipo": "utilidad",
+      "archivo": "utils/time_utils.py",
+      "version": "1.0.0",
+      "hash": "0a0643f1f59c4cae797c0a9073a3c9d3b03a5fe9227d41da7f410d277699ae74",
+      "descripcion": "Utilidades de conversión y validación de fechas (formato compacto YYYYMMDD y extendido YYYY-MM-DD)",
+      "api": [
+        {
+          "tipo": "funcion",
+          "nombre": "convert_str_en_fecha",
+          "firma": "convert_str_en_fecha(str_fecha: str) -> date"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "convert_fecha_en_str",
+          "firma": "convert_fecha_en_str(fecha: date) -> str"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "es_fecha_valida",
+          "firma": "es_fecha_valida(fecha) -> bool"
+        }
+      ],
+      "env": [],
+      "dependencias": {
+        "internas": [],
+        "externas": []
+      },
+      "self_check": true
+    }
+  },
+  "herramientas": {
+    "extensiones/check_updates.py": {
+      "tipo": "herramienta",
+      "archivo": "extensiones/check_updates.py",
+      "version": "1.0.0",
+      "hash": "0bbe46724005f5064b02e554a217c433a55bcc778167565b30fe120a385c4cfe",
+      "descripcion": "Compara versiones de extensiones entre el repo origen y una copia destino",
+      "api": [
+        {
+          "tipo": "constante",
+          "nombre": "VERSION_RE",
+          "valor": "re.compile('__version__\\\\s*=\\\\s*[\"\\\\\\']([\\\\d.]+)[\"\\\\\\']')"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "parse_version",
+          "firma": "parse_version(v: str) -> Tuple[int, ...]"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "extract_version",
+          "firma": "extract_version(filepath: str) -> Optional[str]"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "find_extensions",
+          "firma": "find_extensions(parent_dir: str) -> Dict[str, str]"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "compare",
+          "firma": "compare(source_dir: str, dest_dir: str) -> List[Tuple[str, str, str, str]]"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "print_report",
+          "firma": "print_report(source_dir: str, dest_dir: str, rows: List[Tuple[str, str, str, str]]) -> int"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "main",
+          "firma": "main(argv: List[str]) -> int"
+        },
+        {
+          "tipo": "funcion",
+          "nombre": "self_check",
+          "firma": "self_check() -> None"
+        }
+      ],
+      "env": [],
+      "dependencias": {
+        "internas": [],
+        "externas": []
+      },
+      "self_check": true
+    },
+    "scripts/validar.sh": {
+      "tipo": "validacion",
+      "archivo": "scripts/validar.sh",
+      "hash": "0263da8b4ee5a3e5ae7de0b00ce72c1c2f958849ca7edd6c57a17f202280d99d"
+    }
+  },
+  "extensiones": {
+    "check_vulnerabilidades": {
+      "version": "1.0.1",
+      "hash": "22b757750339262e75de1e335422fbbd76d61f4be9ef532903508da2a5ccb2c1",
+      "archivos": {
+        ".env.example": "e32ad5bd5f21113076dd875f9b5617ab66bd2fb4693c45597516f0c19d558d9f",
+        ".gitignore": "f38e7b25ca78339155f7ee1a7290dfa5c141f00b7d1e372fcebf50b0713f992d",
+        "Dockerfile": "22b757750339262e75de1e335422fbbd76d61f4be9ef532903508da2a5ccb2c1",
+        "README.md": "2a103af31693015f52d467862251fd634df009bd5f68b54720e4b6c714f776be",
+        "compose.yaml": "2904852d626fa09bcb9753a31a03175428a7595e2c835a108513aa02594c1a98",
+        "scanner.py": "3ed578d8b26cfa3f569c2c9ec34171c8ab3b2ee05805950e11d3bc9d38cb2871"
+      },
+      "env": [
+        "CARPETA_ERRORES",
+        "ESTADO_FILE",
+        "IGNORAR_SIN_CORREGIR",
+        "IMAGENES",
+        "INCLUIR_DANGLING",
+        "INCLUIR_DETENIDOS",
+        "LOG_HISTORICO_DIR",
+        "LOG_PREFIJO",
+        "PROYECTO",
+        "RUTA_CONTROL",
+        "RUTA_ESTADO_HOST",
+        "RUTA_LOGS_HOST",
+        "RUTA_NOTIFICACIONES_HOST",
+        "SEVERIDADES",
+        "SOLO_EN_USO"
+      ],
+      "requirements": [],
+      "copia_utils": true,
+      "contexto_build": "raiz_repo",
+      "descripcion": "Escanea las imágenes locales de Docker con Trivy y convierte las vulnerabilidades encontradas en ficheros JSON compatibles con `utils/error_system.py`. La extensión no actualiza ni elimina imágenes."
+    },
+    "enviar_notificaciones": {
+      "version": "1.1.1",
+      "hash": "3b616c07a3721e7b49424f516148d347070e5180aa5ce22b867fb0b369f0f3c2",
+      "archivos": {
+        "Dockerfile": "3b616c07a3721e7b49424f516148d347070e5180aa5ce22b867fb0b369f0f3c2",
+        "README.md": "0d41f428d6deeb3181f66022b8c2e4cd767ac300e115f766edc900de5e955dea"
+      },
+      "env": [
+        "CARPETA_ERRORES",
+        "EMAIL_GENERICO",
+        "EMISOR_CORREO",
+        "ENVIADOS_DIR",
+        "LOG_CONSOLE",
+        "PASS_CORREO",
+        "PROYECTO",
+        "RETENCION_HORAS",
+        "RUTA_CONTROL",
+        "SMTP_HOST",
+        "SMTP_PORT"
+      ],
+      "requirements": [],
+      "copia_utils": true,
+      "contexto_build": "raiz_repo",
+      "descripcion": "Contenedor one-shot que ejecuta `utils/enviar_notificaciones.py` para despachar por correo los JSON pendientes generados por `error_system`. Está pensado para lanzarse desde cron o un systemd timer."
+    },
+    "log_viewer": {
+      "version": "1.0.1",
+      "hash": "6ad41c0512df1396fbf4711fd9a051dd4d2a6b354d45da0fbafe2c21d1c2976a",
+      "archivos": {
+        ".dockerignore": "8971d6386d77b995431117f354b3167080ee014131809488b7d356cb6a706689",
+        ".env.example": "e5c49a0eed34bd9648e1ffda9f80ff732ff8c9d094934435a81fe576617c07b3",
+        "Dockerfile": "6ad41c0512df1396fbf4711fd9a051dd4d2a6b354d45da0fbafe2c21d1c2976a",
+        "README.md": "8f482afee98fa35305e133ed03d91cdc41aa63d69e77c0d08a1e88b6f0b9360e",
+        "app.py": "559a1fb6b59334ef8fc7edb4e47eb21367282057d9ade0fceab757a587b2feba",
+        "compose.yaml": "264d09bb8734eabf442252f33e4625baa5a4c2cfe09b98d7e6e34ce0d5737d67",
+        "log_reader.py": "432d6945716e9939f738cd43438d85f2f5dc06c5c0c96201a03b135185f7ceb9",
+        "requirements.txt": "1c27fffd247fe7dd49e4f4319416b9e8202ea0343fb2148d7fb5a44743205840",
+        "static/classic.css": "6cfeb773d790efcf0007c84fc89ac08502acaae62fe7d28916b92b1a7f1d6fdc",
+        "static/retro.css": "6a67be0237b431fe5ef2d7d7ad46ed3c2f57d05cf0db1afa497cdacad4a60103",
+        "templates/base.html": "0c5697ca0bf0a37ff619edaa1be4c17fd8253c112ecfd04b8f3d92eedeefd372",
+        "templates/dashboard.html": "b60a0d9340a7d626cbc5842ed9dbab7aeca9360065fb2f75b94d757345c13a07",
+        "templates/login.html": "a3c7860390bc0598b288e58dbecd0ecb4a51ecc4c470be33dd0ece24d0945ff8",
+        "test_app.py": "90b404c613a5aa1ba3609d073b76533be99a3d8bd08729e59c977904988bdc8c",
+        "test_log_reader.py": "aab4485a3497958ea39f3979295ea46e5392ae6d39a1eb37a769d7c916b99fc8"
+      },
+      "env": [
+        "ADMIN_PASSWORD",
+        "ADMIN_USERNAME",
+        "COOKIE_SECURE",
+        "LOGS_PATH",
+        "LOG_VIEWER_BIND",
+        "LOG_VIEWER_PORT",
+        "SECRET_KEY"
+      ],
+      "requirements": [
+        "Flask>=3.0,<4",
+        "gunicorn>=23,<24"
+      ],
+      "copia_utils": false,
+      "contexto_build": "extension",
+      "descripcion": "Visor web retro y de solo lectura para los logs generados por `utils/error_system.py`. El encabezado permite alternar entre los temas `retro.css` (oscuro) y `classic.css` (claro original), sin JavaScript."
+    }
+  },
+  "documentacion": {
+    "README.md": {
+      "hash": "4a82ba8968e93a41bf22d92d281cc35bd8233232289b32be85caa4d43360aaa3",
+      "secciones": {
+        "## Qué problema resuelve": "69b89050439b36a86e37c6a15bf626487ec90e733459dda3202959343fa70a5c",
+        "## Características principales": "64b920b4a57a7bf95fac4f7a22bfb423e811ebd2d67a5a8ea8b4f7d1603aae83",
+        "## Tecnologías": "d2673f47346045e83595c28b041e1b667fa1daa6ddaa5d419e543238b4611659",
+        "## Requisitos": "f7cff2a4f6200a5fcf5299668c529a339cb4d34602af93236370b2d19fcaaede",
+        "## Quickstart": "dc96824618076db25613117005ffe95240bfe507f14903fd879d9f1d57055079",
+        "## Estructura del repositorio": "e1daa50394b8726aca95277c2bb6aa76aecf04a381b368fc0c1374a3bc5516a5",
+        "## Documentación": "670105b412c4bd5d1c473c00075c2ee1a997fb8a207f6b30b072d479d95a7bcc",
+        "## Utilidades disponibles": "286d6d06d1e9290a9ac89aa4d510bd3807e565f2c77b8282c034decf15b3a933",
+        "## Extensiones disponibles": "2d966b4749f1760034f45861d7c1a43d8231aab2a3bef52ae43bbcb4f478f614",
+        "## Schema JSON v1 de errores": "407a8ef34a663d05b63dbd0a962d855e09af7982bc0f7d6154baf8e344dc55c6",
+        "## Convención de versionado": "1e9e04834b944506139ec782e5100232bc6d1743bc82595524fbe948e607e2a7",
+        "## Estado y limitaciones conocidas": "dc5bc79fd33ac395654f800a3a2726cbe00b646ee0ec26f7e1f8f0c21b747d22",
+        "## Licencia": "da0b6de4f4e004859d4aebb82c74a7d3066729148fa38b5185014c3c864593ab"
+      }
+    },
+    "TUTORIAL.md": {
+      "hash": "4da0f484ea06669ed09f151094cf718af4871fc3a0c5c8db6e8fffc26e6c611c",
+      "secciones": {
+        "## Diccionario de variables de entorno": "98a31c55e7adb8935b19abee415e5473c20d9704e4ed302564fdfb1f00c388ca",
+        "### `error_system`": "7adb547a00737f5226d34ca839c7bb1a1f3cd994878d968f16c61efea5f7b6e6",
+        "### `enviar_correo`": "01e171eceef956f429aaa987dbd73169e8c3d47853455a61c03c65b76a262a39",
+        "### `enviar_notificaciones`": "69edfbd690ec0aaaabebde4f15c380ac1fcb0aad3941f64398c6a91b86cab316",
+        "## Instalación, actualización y verificación": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "### Instalar una utilidad en tu proyecto": "aa304cb6dbfaeb3fdc27a888d18c977d6c0e0c2060bac17e4c201d8810b3f553",
+        "### Dependencias entre utilidades": "0e70e640f5f9e4a92f5f1ae2b91fe69fd7aefa64f7c4421c4dca5340cb42b4e9",
+        "### Verificar que funciona (self-check)": "a315d54d486524fc86bc23f7f620ab34d09d1a6b4fc056cad434be3ec0b292c6",
+        "### Comprobar si tus copias están actualizadas": "e016ef62e18ea5d39d75c01e1e3b3d739e1ff56f21e3a2c578d2014c7098d429",
+        "### Actualizar una utilidad": "21149c5ecab3e7003e42a46672b777fa15729b9f0c3261c348626a05b6495ed6",
+        "## csv_writer.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "### Cuándo copiarlo a tu proyecto": "2d91b25211749ae54a924a8f3eb12a3b3e4eb1c935d21fa1d9356420ceb90d86",
+        "### API mínima (cubre el 80% de los casos)": "da767dc9c175b816616e3635323f927d208dcb222094a54e587322dd877c6857",
+        "### API completa (clase `CSVWriter`)": "6051bd12a847bbbe283486b5fbcb22fd453838c6f53d73706e8fe3ff5d941b4b",
+        "### Ejemplo real: scraper que escribe un CSV diario": "fc9a48f49c5d9f13ebfdf7fce694c0f64ba200b312182d2da8c8d4e30071bf01",
+        "### Ejemplo real: leer un CSV y procesarlo": "28ecb17a44b588415f6ca4be780bf49f990af04b8c48249f04ddfd9faa262c80",
+        "### Errores comunes": "db195e47946ef06451e1f210876a78b9280567840cb5416186cbc907a4a05b40",
+        "## text_writer.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "### Cuándo copiarlo": "15d73d7e72343472f8f2c35c9856d511c0c390bc53cd83d2dbdd1300b125f000",
+        "### API mínima": "9287bb0fa31e9076145d1a30b0dbb33c70ffe1071502abe57cd4ada8fef9d6f2",
+        "### API completa": "7688a4780538793698e8b963d4c294a6d2a2463924810c260a1ac6a8f6aef34f",
+        "### Ejemplo real: log diario de un cron": "f1a6e54d3d6870e17420f3f1fc7e70c7c970c83abb5320033cb3d0a462cb4cd1",
+        "## json_writer.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "### Ejemplo real: estado de un scraper": "b2f0fba9be926701cdc9c686637af5ed65392a1d26aeb1c28a6482e6aae40328",
+        "### Ejemplo real: cache de respuestas externas": "619aa229aea3ee0454ba2a9eeb2c734fac11792eeaba08a736237cdb745424d7",
+        "### Ejemplo real: lista acumulativa (eventos)": "22f1cd89732bf792160e78281de4a5f4618c1027690dc5448699ffbc9cd7c6d5",
+        "## error_system.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "### Configuración (.env)": "11a5c60efc214e032b753c673ea52894c30fcc7d920f07ec428c0684f30af934",
+        "### Ejemplo real: scraper con notificación": "53226b4c470341cdc6704fe0aec219ec2b250531dbc9ebf138e5afb2c0e8ec7a",
+        "### Ejemplo real: pipeline con control de parada por \"stop\"": "14f42e6d445f9362e1ebf1ab625ab1b0aff9e46cee91e72c41e5abd6fcc5fc4c",
+        "## time_utils.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "### Instalación": "632f0add8118762c8044b63e1fecd98719f5a68ca1e7c460de411b0ed078886d",
+        "### API": "b1d7c6037fc93bac1ab97adc012b3529841ed3216e76f6cd3701e732647eb7b3",
+        "### Ejemplo real: nombre de archivo diario": "10f8d1d1d70515ae8c1429ddc037d396e32b4a890b3446a8db8c51f941a857cf",
+        "### Ejemplo real: parsear fecha de un input externo": "5a657dee9e771a0cd031e9b507053a06a5a9565d0a1f2cb35f8ff6cf9d5ee049",
+        "### Ejemplo real: validar input de usuario": "283b03765278d14edfc2276f00576b0e700d4c2d6c82e534b23b96b39a3bd6f7",
+        "## enviar_correo.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "### API mínima (con context manager)": "d0eea569079366d0b075180c6e5a81318c828f6536c6085a2619748f418ea443",
+        "### Ejemplo real: daemon que consume los JSON de `error_system.py`": "92e273ffe8682b3a093445419b5deb09c57bbdf7b90eb37da943011a6b875be6",
+        "### Ejemplo real: envío directo (un solo correo desde un script)": "a0f4b86215405b1d92d1176f30885a07c1465046074e81113b23f5a3bec640b4",
+        "### Ejemplo real: docker entrypoint (migración)": "212914154c72c20a61fb584d8029740be18d2c878508f3e017fb5811749f2ad7",
+        "## enviar_notificaciones.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "### Qué hace una pasada (`procesar()`)": "e0a95b2323b5a89b17f189fea072a331d3dc542e362a2c49377fd4de61da371c",
+        "### Docker": "c9a4c7074cc900845b60febd873efcc65c476d046d285d0cc6499dbfdb298e9a",
+        "### Ejemplo real: cron cada 5 minutos": "7625cdd2f1e8a2959c314dc8210dc6a0327ff03b63547e37393da57b8b0d26ce",
+        "### Ejemplo real: productor + daemon en el mismo proyecto": "5151d763700312c572b5fa26ec11a1bb628e7c32d75a90774ba63a5762a12eb4",
+        "## check_updates.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "### Uso básico": "b733d3f6c26e6d247c8c7b30c1c78d55d52a63457e1f63568bca46762e9e25e6",
+        "### Ejemplo: chequear un proyecto": "e51e6fa72648acfaaa2504add6b825e85ffca55e8e2e2b9c1d924d21408aacf3",
+        "### Ejemplo: chequear varios proyectos": "d8cec5bcc5b23be4ac954896bd8005beeec30c6c71e3017a72878877a2e8fd31",
+        "### /home/user/work/app_a/ ###": "4897a4428fa02a1d1d2aefffd6b281e8f78e73e868e14f4ab1f476ee2456bd8a",
+        "### /home/user/work/app_b/ ###": "4876b50dc42b7c36815a4474e036980eae0d70ead20d4e5e54ab55519833a352",
+        "### Interpretación de estados": "7283276f88ac0bc37d81bfb62a3e33ebf5995f70a94b6101aef600d55dd0006b",
+        "### Exit codes": "cc55a880e8767895f6f2295017995deb35af7037f5072afffcfaa004ec458748",
+        "### Sin argumentos: self-check": "afa622ef686258228c74b0ab1cd1dfbb53af0cd4e88e4402d23d5f79c0b5450b"
+      }
+    },
+    "CHANGELOG.md": {
+      "hash": "d5d3ccddf5170c77e3806cd9c3ffc5fa7eecd4065b4e70f23303c289452c72db",
+      "secciones": {
+        "### enviar_notificaciones 1.2.1 — despacho seguro": "3b635d7603e8a2567ad294efd02b5db1cab0e3b404d863c387cd026f03149a9d",
+        "### Sistema de skills para agentes": "e185958e5e863614b1ae95d135767c0ef2ba10bf426fc62e65c07ed068ce04a0",
+        "### Normalización de documentación y estructura": "37af01c3bc9c3849ed3dc7797895ecd8e3b7fb454116c02081993014a7b92c39",
+        "### enviar_notificaciones 1.2.0 — reintento de envíos fallidos": "b4cfc45c61d0bedf60a47d96e60c656bf9d90bd38fd6138861d52dffe8310c76",
+        "### extensiones 1.0.0 — guía para IAs + check_updates de extensiones": "7f1d2db93b801aa6bfb029b0e319ded1fcd967d6ae0b60a7ce624fc847708808",
+        "### extensiones 1.0.1 — actualización de paquetes de imagen": "755c45e3a4d456b476d677f484f4eb805a83c9c820457868e8c6a5e88965bb5a",
+        "### check_vulnerabilidades 1.0.1 — escáner de imágenes Docker": "a507ff7181b049dc8088b25775fe5d7c91e524f63bd429f6471fc00338b469ff",
+        "### error_system 2.4.0 — rotaciones en histórico": "3bf1ee7909422ac661fb78709b2d97052019e8c55370a0d764ef1f758f36ba8a",
+        "### error_system 2.3.0 — `LOG_PREFIJO`": "8b114980b75b69537cab78b78ee498fca45c636d4dbb34ea88def86f1f000b83",
+        "### enviar_notificaciones 1.1.0 — simplificación + fix `RECEPTOR_CORREO`": "b0853dab43b1b583cd69b50febafc2d4b73a731a1b67d4329accb67a1b093f41",
+        "### 2.2.1 — `_nombre_fichero_errores` con microsegundos": "c1df669386cbf944b93344b515c0927aec8aedf2f9dfc83fe9be3d313e3eaeca",
+        "### 2.2.0 — `enviar_notificaciones` + `error_system` v2.2.0": "7ffc01fe0cef6e8224bb92c863908469700233a0f585b84965e322fdd48fc7fc",
+        "### 2.1.0 — defaults de rutas más prácticos en `error_system`": "d8ec8f70bf68bb8dfb18f49d034e058b88dd4382e1a712c4c188c8b3009a47fd",
+        "### 2.0.0 — `error_system` con logger profesional": "3d58a48c5eb1138aeb1be0a6bc698cc35f54d414c41dbbef356c1c6c02912652",
+        "### 1.1.0 — refactor a `utils/` + `enviar_correo`": "1d446d16f66a04504a443d648d12d59906163833da8673c027e68b094d5e0e8f",
+        "### 1.0.0 — inicial": "7a0522652d7b8698858f173bd7c36d486dd72968bede07a827bc6d3e495c3ef7"
+      }
+    },
+    "utils/GUIA_IA.md": {
+      "hash": "d721c529326663c5a9a25f244740095ab6f401aa766d29eb07ff552acd42eab2",
+      "secciones": {
+        "## Convenciones": "ff83ed84c9ebc253cae1827752de3dfa73bd5c2937d87f0ba4de1e3a15d0f993",
+        "## Catálogo": "77d525c4e1dd20845ff2846d3901e469cc91f85c80d3afe50fd8a3166cdb3a21",
+        "## API mínima por utilidad": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "### `csv_writer`": "19b9914e77cdf99cef32cb9e7496b0546b8c6cfc16de57f1f768021bf808704d",
+        "### `text_writer`": "b565c6610b4f5e4e3359da4b5833109f67e01433f6d3667b375cabc6fad2689f",
+        "### `json_writer`": "e0b828f60d1b7077176275269851952114af5f21fe70374210f2b1dcae4a3f91",
+        "### `error_system`": "4855118c19d95881761d6283274f573612f7e6c77974454d9e797ab7a923e7a8",
+        "### `time_utils`": "b654be1d7a45808525968c0b6af547eef8ddcd9abc1e9725943687f446a0dd81",
+        "### `enviar_correo`": "0709832780dfa82f61e1a25d30fad8be2b47861b034d4272f20abb73020d02ee",
+        "### `enviar_notificaciones`": "46c1972a8cb8d0b222de259e14c0baf1bbed8c69ddfaf72755e1cb75fd374ada",
+        "### `check_updates` (diseñado como CLI, también importable)": "12f6624c5bac974cdf62719d67f8b4c83c1aad5bb16b849ce3969979bd731d55",
+        "## Env vars": "d787136bd9a11600d046dfddac2b074a1db795e3a7d0ec21f683c938ff5855ab",
+        "## Patrones de uso frecuentes": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "### 1. Scraping → CSV + log + errores": "6bd903abd425e373ba1fb354b2e89056de37fb913506c3aec8a4e8fdd577e344",
+        "### 2. Daemon que despacha JSONs de error_system por email": "ddb5b7784183952c6a8dbc4e0bcb4bf56a3f0e0e9495797065f9ca5452699764",
+        "### 3. Estado persistente entre ejecuciones": "adfff1b8e6fd459aaa0e749ce00d3421448c36bd7f6bfdb14baa398e53e77133",
+        "## Reglas de oro": "46aaf288a820d1913fd0fbbb0c34bb25fdbce4ba2927662fc3d606f0abc0e81c",
+        "## Schema JSON v1 de errores (producido por `registrar_errores`)": "4b80d84a7fc2e9ed6af36cecb98d03f87712b5b56a68e487943a886b39f5a9dc"
+      }
+    },
+    "docs/arquitectura.md": {
+      "hash": "989d5230b552ea17410db88572e2310d74eecbd1fd5399baa6896f7c2e468e71",
+      "secciones": {
+        "## Visión general": "f9e526c97f35aaae9fd7f2e255a1fb3c40d6f26a5dc132b690c12cf60ebb62df",
+        "## Componentes de `utils/`": "8713ddb34ea22074ec2695e733d0137a734eb336c83338a78fbe7af579ecb080",
+        "## Componentes de `extensiones/`": "7c3aaa1d48d89db14993b723b9d94593d0e56ac42ec30a5621d42b466cdccb81",
+        "## Flujos principales": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "### Productor de errores → notificación por correo": "9eaa764f84e7ab7b2c0b7146e41d80a129ecbf7daeee2ae45196380991d8aafb",
+        "### Escaneo de vulnerabilidades": "34f6c9ae2867e65aa84c078b39f499ed941521b8264b807f4ec456ba8b7b7ec9",
+        "### Visor de logs": "ae0eb263bca6d3b269ef042b3840be3dd092f2b5739813ff7cefb0eb964a8b86",
+        "## Configuración y persistencia": "b42f1558072593b770d0f3cc45520afcfc9afa824aaa5132ccd9c4aeaa3904ae",
+        "## Integraciones externas": "059b8bb958862aa9b672452d2b6eba2333c0babe3003bac9f097117e7d424c6c"
+      }
+    },
+    "docs/operacion.md": {
+      "hash": "54a22bfbae538753b4128b4be8579cdb2afb1e1ac8a2622cee26374d48bd4154",
+      "secciones": {
+        "## Requisitos": "ff17bf3dde903fa542b1f2a19c874e212d95cc4d1a7ea6f0d11f18b100dcfdbd",
+        "## Validación del repositorio": "c490bb01afbb3edc6d7d838dc0a7248aaa0fd96d0517e48ed70efe0cc7ebbde5",
+        "## Instalar y actualizar utilidades": "0108c016256994efef8029441e703deddeba97e2f0b62b0e9b8a67f8cddbbfa8",
+        "## Despliegue de extensiones": "d9dc7b07a1b7d1424fd7a2927d5157b9072c1e198c5cbf7360193a3950f63eb9",
+        "## Diagnóstico y problemas habituales": "da269dde8985e7898af671effbcca0cbc555ddeb4da892e32db29dedd0d255f5",
+        "## Mantenimiento": "f8ec719b0b98c10694c176333bc2d8c0010dba7cccdb0c35e0ca151a4c857249"
+      }
+    },
+    "extensiones/README.md": {
+      "hash": "c9f241b0885ced11dc6d07295ab59b375897ff6e37f1f1f03b5f2c7eea8c44c3",
+      "secciones": {}
+    },
+    "extensiones/GUIA_IA.md": {
+      "hash": "fc4bbb5a070e99e9a2840709be8d04db610775887a47e1a1f1faa0fa59dc2fed",
+      "secciones": {
+        "## Convenciones": "df85ea285917c747eb97c995be41c30a881ed33ef3a5dd09631606a9a522526d",
+        "## Catálogo": "16a42279e786e2e16f0ca4f39fa6e5175b18e32497f428eb8d0e8b36889a7c9c",
+        "## Despliegue mínimo por extensión": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "### `enviar_notificaciones`": "247f76765f58c24b3a9823ced7d23d5cc4922032f206e4eba90edbc3abae349e",
+        "### `log_viewer`": "53e159371bf8294af1b01ac49a8d7a8142cd507c65678704ee0745eb43f4d143",
+        "### `check_vulnerabilidades`": "f62f217585df0159702f82b26cfe41c9c80f70aba5174a1c20a74e816895ab7e",
+        "## Relación con `utils/`": "d5b2f2f8200ed9153229c80db8b1ca9827010e5c67ff65ea889df9279f1892bb",
+        "## Mantener copias actualizadas": "5cfb376407fb06d607e27887c6d863639dd785a5f527b8ff914f37775b7edf2b",
+        "## Env vars": "c89756398ee846ad4cc6af3d8c78f8aba36d1c3cf9a336b2a7d91be201836aa7",
+        "## Reglas de oro": "7b6b285d33e49adc1bba248c47d94e3b2070021d96402072bf73c990e71f7c38"
+      }
+    },
+    "extensiones/check_vulnerabilidades/README.md": {
+      "hash": "2a103af31693015f52d467862251fd634df009bd5f68b54720e4b6c714f776be",
+      "secciones": {
+        "## Instalación": "75c3638c4bcaafd02ca9782760227feed4e4b2440aef618eba45578671217e43",
+        "## Uso": "14e079e6343312f5c88e7016cf854b3a4c35843a52a1ffd5df956d357484914d",
+        "## Notificaciones": "01a5f008946bf91e35c2e8bf1f5d814015e3c0bb22dcd00c92b193ee9bfa0b99",
+        "## Self-check": "d92f3b53eda341c5c91a2dbef1d3fea7818df11ab1d57a681af73493a79603c0",
+        "## Seguridad": "294e31033f108d3a64f5f8b4ef978003a159f61f2cf286ca2e1dcff296736d8e"
+      }
+    },
+    "extensiones/enviar_notificaciones/README.md": {
+      "hash": "0d41f428d6deeb3181f66022b8c2e4cd767ac300e115f766edc900de5e955dea",
+      "secciones": {
+        "## Configuración": "2a9f0b5c0224b74320d116f69206775d5293afa1efb5ac1f34ef3e7b4e2bcc85",
+        "## Build": "3b9c92665270a68d9ac178811f5d9792b8fb1e78950d58b877a51faa92a237d4",
+        "## Ejecución": "815a48f1df95b9c1c6642ec387bc9a078eaf806ddffc1f62b632cb16a5dbd667",
+        "## Cron (host, cada 5 minutos)": "c538347a72d8b10a3b096618556ec71f48072574aecc09b5ac7c85f7b16740a0",
+        "## Self-check": "3a8606cd4d47d995d34bae0652ee2065e23fc629a99306cc61dc9d8ac5c642ea",
+        "## Notas": "f2af500ef2462d846e397116ab5586e077611bf82a9be36d364f30138f215556"
+      }
+    },
+    "extensiones/log_viewer/README.md": {
+      "hash": "8f482afee98fa35305e133ed03d91cdc41aa63d69e77c0d08a1e88b6f0b9360e",
+      "secciones": {
+        "## Comportamiento": "6ad8833f929aae01a71c66b5170dbdf0cd0c28772798ac7828a47802c3fe964a",
+        "## Rotación del productor": "52075653f905bdaa0e50167fc916b1eb8f0ada08a8a44d4b4e2655dd6a78f804",
+        "## Ejecutar sin Docker": "9e87c5c9524d9f0ca5f769da69268b91addb23e15fee02b7b0be051b0ca08f80",
+        "## Docker Compose": "7eaf78ab440fa0e854481f2d75813ae1bf83668bc44929d2394fcc07e013d7a4"
+      }
+    }
+  },
+  "generado": "2026-12-27T03:19:13+01:00",
+  "generados": {
+    ".opencode/skills/utilidades-python/references/catalogo.md": "8bc6a590268f9dd9f79f24d431708b8ca9a52dc5e093b74d86eebd0773514ae8",
+    ".opencode/skills/utilidades-python-archivos/references/api-generada.md": "471be530458dc14b7ec3f7f522306d517fd03ebce8e2421fbe3786a32d13c698",
+    ".opencode/skills/utilidades-python-errores/references/api-generada.md": "e566ffa7199ed5c817e5e73c1c0ce052703facb99d8d66a832858f194a88002d",
+    ".opencode/skills/utilidades-python-correo/references/api-generada.md": "2a7ad1ba6c49df1fbf265b0cf09475e7e2f1975266a4f3c2414bd61dc84c3283",
+    ".opencode/skills/utilidades-python-fechas/references/api-generada.md": "535c888c62cdb351a8bc476ae962bac6be69a15828adc4e866ba2c9780347f64",
+    ".opencode/skills/utilidades-python-mantenimiento/references/api-generada.md": "9eed8df87104c0d5dc0948fb8b62b7739e76352d95fd10b260723ebc744f9757",
+    ".opencode/skills/utilidades-python-extensiones/references/catalogo-extensiones.md": "ba5a82c400f8400ec7f4a9f506add4247acc6dc755ca272e03d94aec78d66f8f",
+    ".opencode/skills/utilidades-python/references/estado.json": "118c6108568666317deea2673566c256ed19b5c48b06386c32c79fa742f70e50",
+    ".opencode/skills/utilidades-python-archivos/references/estado.json": "d786ce7ae903777cb2fb015dcecb18747a92bb0e368c6b601f479e7953ed93ea",
+    ".opencode/skills/utilidades-python-errores/references/estado.json": "1f4c2881c13f76abdf48a66141c7dab7d989d3e4de0e0c29e1240ccc74631a77",
+    ".opencode/skills/utilidades-python-correo/references/estado.json": "1b80b8ee105f44c05f5bc1bf8657b736dbec61ce32a29c3fe903d0036c852b6c",
+    ".opencode/skills/utilidades-python-fechas/references/estado.json": "1acbabf47a8cfc114fa5626e598e81edec7004dcabfa8ce1da34bdbabfb92d4d",
+    ".opencode/skills/utilidades-python-mantenimiento/references/estado.json": "1553b1d5205a2c5ec4fe3ab7aa9484c4c81dc681de67a2287408eb6f889d4f30",
+    ".opencode/skills/utilidades-python-extensiones/references/estado.json": "87fefe6287f6f02ceee71e8f8ff5fd027f6519703bd7d70ee519a1c12de42e33"
+  }
+}
