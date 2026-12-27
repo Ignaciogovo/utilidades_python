@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "commit": "9fc87a8d18669f00a8ccca16011b7e53e4c15cfe",
+  "commit": "b9d419aa640198bc336f8eef0681db3a42bf2ece",
   "dirty": true,
   "unidades": {
     "check_updates": {
@@ -108,7 +108,7 @@
       "tipo": "utilidad",
       "archivo": "utils/enviar_correo.py",
       "version": "1.0.3",
-      "hash": "fbe6a4e32afb48bb74804ad2caa7bcec2d60c3e36c0bbc94cd807a3ef69632f1",
+      "hash": "5b8e48bce6b9dcbdb839a3fc2975b2de2e28c4edacb75d1814fb62498ad13695",
       "descripcion": "Envío de correo vía SMTP (Gmail por defecto) con soporte texto/HTML",
       "api": [
         {
@@ -170,7 +170,7 @@
       "tipo": "utilidad",
       "archivo": "utils/enviar_notificaciones.py",
       "version": "1.2.2",
-      "hash": "020c038f1ca87df0a884344ee19beef750f0add668de38cb9ad738a619a398f9",
+      "hash": "659a757db3f64dec2651a66350527cb86f95ab494901ea4932d09cb0f7ed11a9",
       "descripcion": "Daemon one-shot que despacha JSONs de error_system por correo y los archivos en `enviados/`, borrándolos tras N horas.",
       "api": [
         {
@@ -334,8 +334,8 @@
     "json_writer": {
       "tipo": "utilidad",
       "archivo": "utils/json_writer.py",
-      "version": "1.0.0",
-      "hash": "aaa73fb8efc6c9269f98ab8089e2992e0274bd80b73ee399f2f025dcb30bb43d",
+      "version": "1.0.1",
+      "hash": "a729dde284ff85f4dae65e8ffae81e8c60cc7bfddf14e5a59b3c64f4db958279",
       "descripcion": "Escritura/lectura simple de JSON con creación automática de carpetas",
       "api": [
         {
@@ -529,11 +529,11 @@
       "descripcion": "Escanea las imágenes locales de Docker con Trivy y convierte las vulnerabilidades encontradas en ficheros JSON compatibles con `utils/error_system.py`. La extensión no actualiza ni elimina imágenes."
     },
     "enviar_notificaciones": {
-      "version": "1.1.1",
-      "hash": "3b616c07a3721e7b49424f516148d347070e5180aa5ce22b867fb0b369f0f3c2",
+      "version": "1.1.2",
+      "hash": "a623c76e75ed3f6410e8c9855d0d0e79974d6e56fd7bac482373760aa94f2521",
       "archivos": {
-        "Dockerfile": "3b616c07a3721e7b49424f516148d347070e5180aa5ce22b867fb0b369f0f3c2",
-        "README.md": "0d41f428d6deeb3181f66022b8c2e4cd767ac300e115f766edc900de5e955dea"
+        "Dockerfile": "a623c76e75ed3f6410e8c9855d0d0e79974d6e56fd7bac482373760aa94f2521",
+        "README.md": "ac1a628004a771f5ce136fbb8fae112a06bfdbf50b704ee9bdac46579cc7e60e"
       },
       "env": [
         "CARPETA_ERRORES",
@@ -593,7 +593,7 @@
   },
   "documentacion": {
     "README.md": {
-      "hash": "4a82ba8968e93a41bf22d92d281cc35bd8233232289b32be85caa4d43360aaa3",
+      "hash": "ee38f60d89b07a7f06cf1779e1ee1f222df874a228121d8797b04c11e75430c4",
       "secciones": {
         "## Qué problema resuelve": "69b89050439b36a86e37c6a15bf626487ec90e733459dda3202959343fa70a5c",
         "## Características principales": "64b920b4a57a7bf95fac4f7a22bfb423e811ebd2d67a5a8ea8b4f7d1603aae83",
@@ -602,8 +602,8 @@
         "## Quickstart": "dc96824618076db25613117005ffe95240bfe507f14903fd879d9f1d57055079",
         "## Estructura del repositorio": "e1daa50394b8726aca95277c2bb6aa76aecf04a381b368fc0c1374a3bc5516a5",
         "## Documentación": "670105b412c4bd5d1c473c00075c2ee1a997fb8a207f6b30b072d479d95a7bcc",
-        "## Utilidades disponibles": "286d6d06d1e9290a9ac89aa4d510bd3807e565f2c77b8282c034decf15b3a933",
-        "## Extensiones disponibles": "2d966b4749f1760034f45861d7c1a43d8231aab2a3bef52ae43bbcb4f478f614",
+        "## Utilidades disponibles": "7a6e9911a8eb31cc8bbb41bab9f51a1010e9315f2d338175d39e4619eb66c026",
+        "## Extensiones disponibles": "1c898361098ad728d60563e36acf820ad472d77c6e3a3958d956b12a29259531",
         "## Schema JSON v1 de errores": "407a8ef34a663d05b63dbd0a962d855e09af7982bc0f7d6154baf8e344dc55c6",
         "## Convención de versionado": "1e9e04834b944506139ec782e5100232bc6d1743bc82595524fbe948e607e2a7",
         "## Estado y limitaciones conocidas": "dc5bc79fd33ac395654f800a3a2726cbe00b646ee0ec26f7e1f8f0c21b747d22",
@@ -611,7 +611,7 @@
       }
     },
     "TUTORIAL.md": {
-      "hash": "4da0f484ea06669ed09f151094cf718af4871fc3a0c5c8db6e8fffc26e6c611c",
+      "hash": "6a847e5db21de987b23c88563e19a4f0e04b4c630b505f980765179e3ca5aeb5",
       "secciones": {
         "## Diccionario de variables de entorno": "98a31c55e7adb8935b19abee415e5473c20d9704e4ed302564fdfb1f00c388ca",
         "### `error_system`": "7adb547a00737f5226d34ca839c7bb1a1f3cd994878d968f16c61efea5f7b6e6",
@@ -632,7 +632,7 @@
         "### Errores comunes": "db195e47946ef06451e1f210876a78b9280567840cb5416186cbc907a4a05b40",
         "## text_writer.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "### Cuándo copiarlo": "15d73d7e72343472f8f2c35c9856d511c0c390bc53cd83d2dbdd1300b125f000",
-        "### API mínima": "9287bb0fa31e9076145d1a30b0dbb33c70ffe1071502abe57cd4ada8fef9d6f2",
+        "### API mínima": "1059882bb3d1a3ba1b90d04ad25f1080f429b663b706966c39f35ec8052fc28d",
         "### API completa": "7688a4780538793698e8b963d4c294a6d2a2463924810c260a1ac6a8f6aef34f",
         "### Ejemplo real: log diario de un cron": "f1a6e54d3d6870e17420f3f1fc7e70c7c970c83abb5320033cb3d0a462cb4cd1",
         "## json_writer.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -644,7 +644,7 @@
         "### Ejemplo real: scraper con notificación": "53226b4c470341cdc6704fe0aec219ec2b250531dbc9ebf138e5afb2c0e8ec7a",
         "### Ejemplo real: pipeline con control de parada por \"stop\"": "14f42e6d445f9362e1ebf1ab625ab1b0aff9e46cee91e72c41e5abd6fcc5fc4c",
         "## time_utils.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "### Instalación": "632f0add8118762c8044b63e1fecd98719f5a68ca1e7c460de411b0ed078886d",
+        "### Instalación": "c9a79e027cc7d3ba248533ad9fd1ff702bb18fb1bcd4acd1cfce00b092a663ad",
         "### API": "b1d7c6037fc93bac1ab97adc012b3529841ed3216e76f6cd3701e732647eb7b3",
         "### Ejemplo real: nombre de archivo diario": "10f8d1d1d70515ae8c1429ddc037d396e32b4a890b3446a8db8c51f941a857cf",
         "### Ejemplo real: parsear fecha de un input externo": "5a657dee9e771a0cd031e9b507053a06a5a9565d0a1f2cb35f8ff6cf9d5ee049",
@@ -671,8 +671,10 @@
       }
     },
     "CHANGELOG.md": {
-      "hash": "d5d3ccddf5170c77e3806cd9c3ffc5fa7eecd4065b4e70f23303c289452c72db",
+      "hash": "a6a9d8ef441fb53304a0c81b8c38158dc073e21baac688b6791b5057ecc070bb",
       "secciones": {
+        "### json_writer 1.0.1 — escritura atómica": "089ebb8e1d9d0db7246144468323e663b89192514404f8402336dbf215bbb580",
+        "### enviar_correo 1.0.3 — verificación STARTTLS": "2c5efdc92a482a80496eac6c6f0ff954bb8b3d8910352e940f06a18b10f87ae8",
         "### enviar_notificaciones 1.2.1 — despacho seguro": "3b635d7603e8a2567ad294efd02b5db1cab0e3b404d863c387cd026f03149a9d",
         "### Sistema de skills para agentes": "e185958e5e863614b1ae95d135767c0ef2ba10bf426fc62e65c07ed068ce04a0",
         "### Normalización de documentación y estructura": "37af01c3bc9c3849ed3dc7797895ecd8e3b7fb454116c02081993014a7b92c39",
@@ -692,23 +694,23 @@
       }
     },
     "utils/GUIA_IA.md": {
-      "hash": "d721c529326663c5a9a25f244740095ab6f401aa766d29eb07ff552acd42eab2",
+      "hash": "3f4736a5a89ab7555eb15937174d696f11618688248214824d601db65c167f0f",
       "secciones": {
         "## Convenciones": "ff83ed84c9ebc253cae1827752de3dfa73bd5c2937d87f0ba4de1e3a15d0f993",
-        "## Catálogo": "77d525c4e1dd20845ff2846d3901e469cc91f85c80d3afe50fd8a3166cdb3a21",
+        "## Catálogo": "dcaa39391a13b360d3b43979bc77e90dd2a1c8ccba9a603cd9a4b0416e7087e1",
         "## API mínima por utilidad": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "### `csv_writer`": "19b9914e77cdf99cef32cb9e7496b0546b8c6cfc16de57f1f768021bf808704d",
         "### `text_writer`": "b565c6610b4f5e4e3359da4b5833109f67e01433f6d3667b375cabc6fad2689f",
         "### `json_writer`": "e0b828f60d1b7077176275269851952114af5f21fe70374210f2b1dcae4a3f91",
         "### `error_system`": "4855118c19d95881761d6283274f573612f7e6c77974454d9e797ab7a923e7a8",
         "### `time_utils`": "b654be1d7a45808525968c0b6af547eef8ddcd9abc1e9725943687f446a0dd81",
-        "### `enviar_correo`": "0709832780dfa82f61e1a25d30fad8be2b47861b034d4272f20abb73020d02ee",
+        "### `enviar_correo`": "59c6245cc3c1de80242be662765b3aa0263b1a68b64041c72fb6f6c078e18595",
         "### `enviar_notificaciones`": "46c1972a8cb8d0b222de259e14c0baf1bbed8c69ddfaf72755e1cb75fd374ada",
         "### `check_updates` (diseñado como CLI, también importable)": "12f6624c5bac974cdf62719d67f8b4c83c1aad5bb16b849ce3969979bd731d55",
         "## Env vars": "d787136bd9a11600d046dfddac2b074a1db795e3a7d0ec21f683c938ff5855ab",
         "## Patrones de uso frecuentes": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "### 1. Scraping → CSV + log + errores": "6bd903abd425e373ba1fb354b2e89056de37fb913506c3aec8a4e8fdd577e344",
-        "### 2. Daemon que despacha JSONs de error_system por email": "ddb5b7784183952c6a8dbc4e0bcb4bf56a3f0e0e9495797065f9ca5452699764",
+        "### 2. Daemon que despacha JSONs de error_system por email": "234218dba9b35e1e472b790cbc6352f0a2c4db362fe95d28d85d5cbf0f918943",
         "### 3. Estado persistente entre ejecuciones": "adfff1b8e6fd459aaa0e749ce00d3421448c36bd7f6bfdb14baa398e53e77133",
         "## Reglas de oro": "46aaf288a820d1913fd0fbbb0c34bb25fdbce4ba2927662fc3d606f0abc0e81c",
         "## Schema JSON v1 de errores (producido por `registrar_errores`)": "4b80d84a7fc2e9ed6af36cecb98d03f87712b5b56a68e487943a886b39f5a9dc"
@@ -740,16 +742,16 @@
       }
     },
     "extensiones/README.md": {
-      "hash": "c9f241b0885ced11dc6d07295ab59b375897ff6e37f1f1f03b5f2c7eea8c44c3",
+      "hash": "1884bcc2469762687f85fa284b3548d66fc4ba6e32e0c52e11a3b779f1ab2af8",
       "secciones": {}
     },
     "extensiones/GUIA_IA.md": {
-      "hash": "fc4bbb5a070e99e9a2840709be8d04db610775887a47e1a1f1faa0fa59dc2fed",
+      "hash": "af434e68d3dc6531c37c9f8e196e85ee3c780cc85c4ff3c1f4630df67ced3a37",
       "secciones": {
         "## Convenciones": "df85ea285917c747eb97c995be41c30a881ed33ef3a5dd09631606a9a522526d",
-        "## Catálogo": "16a42279e786e2e16f0ca4f39fa6e5175b18e32497f428eb8d0e8b36889a7c9c",
+        "## Catálogo": "d10a912ed8a571482fbe1d1e3b125a26b17d9d32ea4ab3fd3c64d70ba019752d",
         "## Despliegue mínimo por extensión": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "### `enviar_notificaciones`": "247f76765f58c24b3a9823ced7d23d5cc4922032f206e4eba90edbc3abae349e",
+        "### `enviar_notificaciones`": "43142f72dd47effb0b5d088d3a5a54e35218177b1efb8a8846a1ce6e961dcd24",
         "### `log_viewer`": "53e159371bf8294af1b01ac49a8d7a8142cd507c65678704ee0745eb43f4d143",
         "### `check_vulnerabilidades`": "f62f217585df0159702f82b26cfe41c9c80f70aba5174a1c20a74e816895ab7e",
         "## Relación con `utils/`": "d5b2f2f8200ed9153229c80db8b1ca9827010e5c67ff65ea889df9279f1892bb",
@@ -769,13 +771,13 @@
       }
     },
     "extensiones/enviar_notificaciones/README.md": {
-      "hash": "0d41f428d6deeb3181f66022b8c2e4cd767ac300e115f766edc900de5e955dea",
+      "hash": "ac1a628004a771f5ce136fbb8fae112a06bfdbf50b704ee9bdac46579cc7e60e",
       "secciones": {
         "## Configuración": "2a9f0b5c0224b74320d116f69206775d5293afa1efb5ac1f34ef3e7b4e2bcc85",
         "## Build": "3b9c92665270a68d9ac178811f5d9792b8fb1e78950d58b877a51faa92a237d4",
         "## Ejecución": "815a48f1df95b9c1c6642ec387bc9a078eaf806ddffc1f62b632cb16a5dbd667",
         "## Cron (host, cada 5 minutos)": "c538347a72d8b10a3b096618556ec71f48072574aecc09b5ac7c85f7b16740a0",
-        "## Self-check": "3a8606cd4d47d995d34bae0652ee2065e23fc629a99306cc61dc9d8ac5c642ea",
+        "## Self-check": "925369a1a5ef7a05186b25c35478b0dbc66ed583d68bb9ee7fea43c09f8f272c",
         "## Notas": "f2af500ef2462d846e397116ab5586e077611bf82a9be36d364f30138f215556"
       }
     },
@@ -789,21 +791,21 @@
       }
     }
   },
-  "generado": "2026-12-27T03:19:13+01:00",
+  "generado": "2026-12-27T07:19:30+01:00",
   "generados": {
-    ".opencode/skills/utilidades-python/references/catalogo.md": "8bc6a590268f9dd9f79f24d431708b8ca9a52dc5e093b74d86eebd0773514ae8",
-    ".opencode/skills/utilidades-python-archivos/references/api-generada.md": "471be530458dc14b7ec3f7f522306d517fd03ebce8e2421fbe3786a32d13c698",
-    ".opencode/skills/utilidades-python-errores/references/api-generada.md": "e566ffa7199ed5c817e5e73c1c0ce052703facb99d8d66a832858f194a88002d",
-    ".opencode/skills/utilidades-python-correo/references/api-generada.md": "2a7ad1ba6c49df1fbf265b0cf09475e7e2f1975266a4f3c2414bd61dc84c3283",
+    ".opencode/skills/utilidades-python/references/catalogo.md": "341affcb4522dad8aeb4b145896455eda50e238f57515b7e8d69b670ebdce452",
+    ".opencode/skills/utilidades-python-archivos/references/api-generada.md": "c817da18acb56b1a488b031b15071f0d1ef37170c694386f77d484ceb9fb6f50",
+    ".opencode/skills/utilidades-python-errores/references/api-generada.md": "1de692a8f5ef49c5ba2f4313c936c7caf1ccd3542faddebce8664c493452b2a9",
+    ".opencode/skills/utilidades-python-correo/references/api-generada.md": "59b7745efa4255a8e82e8530ced4674e3de51505f295236c1cf1f76758467380",
     ".opencode/skills/utilidades-python-fechas/references/api-generada.md": "535c888c62cdb351a8bc476ae962bac6be69a15828adc4e866ba2c9780347f64",
     ".opencode/skills/utilidades-python-mantenimiento/references/api-generada.md": "9eed8df87104c0d5dc0948fb8b62b7739e76352d95fd10b260723ebc744f9757",
-    ".opencode/skills/utilidades-python-extensiones/references/catalogo-extensiones.md": "ba5a82c400f8400ec7f4a9f506add4247acc6dc755ca272e03d94aec78d66f8f",
-    ".opencode/skills/utilidades-python/references/estado.json": "118c6108568666317deea2673566c256ed19b5c48b06386c32c79fa742f70e50",
-    ".opencode/skills/utilidades-python-archivos/references/estado.json": "d786ce7ae903777cb2fb015dcecb18747a92bb0e368c6b601f479e7953ed93ea",
-    ".opencode/skills/utilidades-python-errores/references/estado.json": "1f4c2881c13f76abdf48a66141c7dab7d989d3e4de0e0c29e1240ccc74631a77",
-    ".opencode/skills/utilidades-python-correo/references/estado.json": "1b80b8ee105f44c05f5bc1bf8657b736dbec61ce32a29c3fe903d0036c852b6c",
-    ".opencode/skills/utilidades-python-fechas/references/estado.json": "1acbabf47a8cfc114fa5626e598e81edec7004dcabfa8ce1da34bdbabfb92d4d",
-    ".opencode/skills/utilidades-python-mantenimiento/references/estado.json": "1553b1d5205a2c5ec4fe3ab7aa9484c4c81dc681de67a2287408eb6f889d4f30",
-    ".opencode/skills/utilidades-python-extensiones/references/estado.json": "87fefe6287f6f02ceee71e8f8ff5fd027f6519703bd7d70ee519a1c12de42e33"
+    ".opencode/skills/utilidades-python-extensiones/references/catalogo-extensiones.md": "d90b49b95c9b77e10cfc190dcd23f66f67d7a109a19252c4aaa941ad87734f2c",
+    ".opencode/skills/utilidades-python/references/estado.json": "271435d4e26fe44ae46db31a745e846ef57793bf387cbfa4bd7303d5aca3d7b3",
+    ".opencode/skills/utilidades-python-archivos/references/estado.json": "06075517cff41a5555105546afd50a049053e04a6596ca2a2c991ac604f32c6a",
+    ".opencode/skills/utilidades-python-errores/references/estado.json": "f7fb2d9e0a990e061ad3ab36c4c195c78a12dfa04f4ba8e357f465d32027637c",
+    ".opencode/skills/utilidades-python-correo/references/estado.json": "38c746ea110954d82e6620f0810120fabc03d0ce796f7cb0056ef9ce8c6f3db0",
+    ".opencode/skills/utilidades-python-fechas/references/estado.json": "731dac757c463aabf5246b9bfc5926f60dcfd504ea127a4d9d64bff6005dc94a",
+    ".opencode/skills/utilidades-python-mantenimiento/references/estado.json": "4568f64f376957fbd058ac090f3c0d51ce0dae911aee58fe2cf24a12eae7621c",
+    ".opencode/skills/utilidades-python-extensiones/references/estado.json": "522606a3727dfcb2a092617f13b6008bc89ef93501a64c1862b0e07422df0748"
   }
 }
