@@ -942,10 +942,8 @@ RETENCION_HORAS=24                            # Horas en enviados/ antes de borr
 ### API mínima
 
 ```bash
-# desde CLI
+# desde CLI (como módulo: el archivo usa imports relativos)
 python -m utils.enviar_notificaciones
-# o desde un script
-python utils/enviar_notificaciones.py
 ```
 
 ```python
