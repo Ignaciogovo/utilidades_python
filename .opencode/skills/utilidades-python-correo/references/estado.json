@@ -1,0 +1,13 @@
+{
+  "skill": "utilidades-python-correo",
+  "cubre": [
+    "enviar_correo"
+  ],
+  "versiones": {
+    "enviar_correo": "1.0.2"
+  },
+  "extensiones": {},
+  "commit": "9fc87a8d18669f00a8ccca16011b7e53e4c15cfe",
+  "dirty": true,
+  "sincronizado": "2026-12-27T03:19:13+01:00"
+}

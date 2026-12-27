@@ -1,0 +1,17 @@
+{
+  "skill": "utilidades-python-archivos",
+  "cubre": [
+    "csv_writer",
+    "json_writer",
+    "text_writer"
+  ],
+  "versiones": {
+    "csv_writer": "1.0.0",
+    "json_writer": "1.0.0",
+    "text_writer": "1.0.1"
+  },
+  "extensiones": {},
+  "commit": "9fc87a8d18669f00a8ccca16011b7e53e4c15cfe",
+  "dirty": true,
+  "sincronizado": "2026-12-27T03:19:13+01:00"
+}

@@ -1,0 +1,17 @@
+{
+  "skill": "utilidades-python-mantenimiento",
+  "cubre": [
+    "check_updates",
+    "extensiones/check_updates.py",
+    "scripts/validar.sh"
+  ],
+  "versiones": {
+    "check_updates": "1.0.0",
+    "extensiones/check_updates.py": "1.0.0",
+    "scripts/validar.sh": null
+  },
+  "extensiones": {},
+  "commit": "9fc87a8d18669f00a8ccca16011b7e53e4c15cfe",
+  "dirty": true,
+  "sincronizado": "2026-12-27T03:19:13+01:00"
+}
