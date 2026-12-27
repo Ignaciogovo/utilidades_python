@@ -3,7 +3,7 @@
 
 Contrato extraído del código actual. La semántica, límites y ejemplos viven en `SKILL.md` y las referencias manuales.
 
-## `enviar_correo` (1.0.2)
+## `enviar_correo` (1.0.3)
 
 - Archivo: `utils/enviar_correo.py`
 - Self-check: `python -m utils.enviar_correo`
