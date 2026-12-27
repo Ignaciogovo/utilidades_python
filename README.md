@@ -94,8 +94,8 @@ visor web de logs y un escáner de vulnerabilidades de imágenes Docker.
 | `utils/json_writer.py` | 1.0.1 | Leer/escribir JSON creando carpetas padre y con append dict/list | Cuando persistas estado o config en JSON |
 | `utils/error_system.py` | 2.4.0 | Sistema unificado de errores y logs: validación, fabricación, registro a JSON, trazas con rotación a histórico, consulta por clave | Cuando quieras registrar errores y/o dejar trazas de control |
 | `utils/time_utils.py` | 1.0.0 | Conversión entre `date` y strings `YYYYMMDD` (compacto) / `YYYY-MM-DD` (extendido) y validación | Cuando manejes fechas en formato compacto |
-| `utils/enviar_correo.py` | 1.0.2 | Envío de correo vía SMTP (Gmail por defecto) con soporte texto/HTML, lee de env vars | Cuando necesites enviar correo desde un script o un daemon |
-| `utils/enviar_notificaciones.py` | 1.2.1 | Daemon one-shot que despacha los JSON de `error_system` por correo y archiva solo los enviados del todo | Cuando ya produzcas notificaciones JSON y quieras un orquestador que las envíe |
+| `utils/enviar_correo.py` | 1.0.3 | Envío de correo vía SMTP (Gmail por defecto) con soporte texto/HTML, lee de env vars | Cuando necesites enviar correo desde un script o un daemon |
+| `utils/enviar_notificaciones.py` | 1.2.2 | Daemon one-shot que despacha los JSON de `error_system` por correo y archiva solo los enviados del todo | Cuando ya produzcas notificaciones JSON y quieras un orquestador que las envíe |
 | `utils/check_updates.py` | 1.0.0 | Compara versiones entre este repo y un proyecto destino | Cuando tengas 2+ proyectos con copias de las utilidades |
 
 Todos los `.py` tienen un **self-check ejecutable**: `python -m utils.nombre_archivo`
@@ -105,7 +105,7 @@ Todos los `.py` tienen un **self-check ejecutable**: `python -m utils.nombre_arc
 
 | Extensión | Versión | Qué hace |
 |---|---|---|
-| `enviar_notificaciones/` | 1.1.1 | Despacha por correo los JSON generados por `utils/enviar_notificaciones.py` |
+| `enviar_notificaciones/` | 1.1.2 | Despacha por correo los JSON generados por `utils/enviar_notificaciones.py` |
 | `log_viewer/` | 1.0.1 | Visor web de solo lectura para los logs de control |
 | `check_vulnerabilidades/` | 1.0.1 | Escanea imágenes Docker locales con Trivy y genera notificaciones compatibles con `error_system` |
 

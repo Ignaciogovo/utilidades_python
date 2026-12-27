@@ -6,6 +6,10 @@ Historial de cambios del repositorio. Las entradas más recientes van arriba.
 
 - `utils/json_writer.py` **v1.0.1**: escritura atómica (temporal + `os.replace`), interfaz intacta.
 
+### enviar_correo 1.0.3 — verificación STARTTLS
+
+- `utils/enviar_correo.py` **v1.0.3**: verifica certificado y hostname en STARTTLS con contexto SSL por defecto, sin cambios de API. `utils/enviar_notificaciones.py` **v1.2.2** y extensión `enviar_notificaciones` **1.1.2** acompañan el cambio.
+
 ### enviar_notificaciones 1.2.1 — despacho seguro
 
 - `utils/enviar_notificaciones.py` **v1.2.1**: asunto en una sola línea (primeras 50 letras del texto); no borra pendientes si `ENVIADOS_DIR` coincide con `CARPETA_ERRORES`; borra en `enviados/` solo `*errores_*.json`; ignora payloads que no sean objetos; lock de fichero para evitar pasadas simultáneas.

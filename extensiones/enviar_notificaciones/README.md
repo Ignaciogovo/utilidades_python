@@ -61,7 +61,7 @@ Valida la imagen sin tocar nada:
 ```bash
 docker run --rm --entrypoint python enviar-notificaciones \
   -m utils.enviar_notificaciones
-# Debería mostrar: "enviar_notificaciones v1.2.1 OK"
+# Debería mostrar: "enviar_notificaciones v1.2.2 OK"
 ```
 
 ## Notas

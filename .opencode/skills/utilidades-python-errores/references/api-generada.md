@@ -34,7 +34,7 @@ Contrato extraído del código actual. La semántica, límites y ejemplos viven 
 - Internas: `json_writer`
 - Externas: ninguna
 
-## `enviar_notificaciones` (1.2.1)
+## `enviar_notificaciones` (1.2.2)
 
 - Archivo: `utils/enviar_notificaciones.py`
 - Self-check: `python -m utils.enviar_notificaciones`

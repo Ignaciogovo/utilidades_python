@@ -788,7 +788,7 @@ def pedir_fecha_al_usuario() -> str:
 cp /workspace/utilidades_python/utils/enviar_correo.py mi_proyecto/utils/
 ```
 
-No tiene dependencias externas. Solo stdlib (`smtplib`, `email`).
+No tiene dependencias externas. Solo stdlib (`smtplib`, `ssl`, `email`). El STARTTLS verifica el certificado y el hostname del servidor (desde v1.0.1); un servidor con certificado autofirmado ya no conectará.
 
 ### Configuración (.env)
 
@@ -942,10 +942,8 @@ RETENCION_HORAS=24                            # Horas en enviados/ antes de borr
 ### API mínima
 
 ```bash
-# desde CLI
+# desde CLI (como módulo: el archivo usa imports relativos)
 python -m utils.enviar_notificaciones
-# o desde un script
-python utils/enviar_notificaciones.py
 ```
 
 ```python

@@ -21,8 +21,8 @@ las use en un proyecto que ya las tenga copiadas en su propio `utils/`.
 | `json_writer` | 1.0.1 | `JsonFileWriter` | JSON con creación de carpetas padre y `append` dict/list |
 | `error_system` | 2.4.0 | `nuevo_error`, `registrar_errores`, `envio_control` | Errores unificados (schema v1.1) y trazas de control con rotación a histórico |
 | `time_utils` | 1.0.0 | `convert_str_en_fecha`, `convert_fecha_en_str`, `es_fecha_valida` | Fechas `YYYYMMDD` (compacto) ↔ `date` y validación |
-| `enviar_correo` | 1.0.2 | `EmailWriter` | SMTP con STARTTLS (timeout 30s), texto/HTML, context manager, config por env vars |
-| `enviar_notificaciones` | 1.2.1 | `procesar()` | One-shot con lock: despacha JSONs de error_system por correo; archiva en enviados/ solo los que se enviaron todos, y los borra tras 24h |
+| `enviar_correo` | 1.0.3 | `EmailWriter` | SMTP con STARTTLS (timeout 30s), texto/HTML, context manager, config por env vars |
+| `enviar_notificaciones` | 1.2.2 | `procesar()` | One-shot con lock: despacha JSONs de error_system por correo; archiva en enviados/ solo los que se enviaron todos, y los borra tras 24h |
 | `check_updates` | 1.0.0 | (CLI) `python utils/check_updates.py <origen> <destino>` | Detectar actualizaciones entre repos |
 
 ## API mínima por utilidad
@@ -285,7 +285,6 @@ Ya está implementado en `utils/enviar_notificaciones.py` (one-shot para cron):
 #       CARPETA_ERRORES (default ./notificaciones/), opcional ENVIADOS_DIR,
 #       RETENCION_HORAS (default 24).
 python -m utils.enviar_notificaciones
-# o    python utils/enviar_notificaciones.py
 ```
 
 ```python

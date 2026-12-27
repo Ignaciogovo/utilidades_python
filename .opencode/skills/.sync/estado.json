@@ -107,7 +107,7 @@
     "enviar_correo": {
       "tipo": "utilidad",
       "archivo": "utils/enviar_correo.py",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "hash": "fbe6a4e32afb48bb74804ad2caa7bcec2d60c3e36c0bbc94cd807a3ef69632f1",
       "descripcion": "Envío de correo vía SMTP (Gmail por defecto) con soporte texto/HTML",
       "api": [
@@ -169,7 +169,7 @@
     "enviar_notificaciones": {
       "tipo": "utilidad",
       "archivo": "utils/enviar_notificaciones.py",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "hash": "020c038f1ca87df0a884344ee19beef750f0add668de38cb9ad738a619a398f9",
       "descripcion": "Daemon one-shot que despacha JSONs de error_system por correo y los archivos en `enviados/`, borrándolos tras N horas.",
       "api": [
