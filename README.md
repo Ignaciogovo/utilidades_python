@@ -165,8 +165,8 @@ formato `X.Y.Z`.
   externo que consuma los JSON.
 - **No es un paquete pip**: se copia archivo a archivo a `utils/` del proyecto
   destino, no se instala.
-- **No usa pytest**: cada utilidad tiene un self-check ejecutable; los tests de
-  `log_viewer` usan `unittest`.
+- **No usa pytest**: cada utilidad tiene un self-check ejecutable; hay tests con
+  `unittest` en `tests/` y en `extensiones/log_viewer/`.
 - **No hay CI configurado**: la validación local se centraliza en
   `scripts/validar.sh`.
 - **`enviar_correo` envía un único correo** (low-level, sin cola);

@@ -38,6 +38,12 @@ python extensiones/check_updates.py
 PYTHONPATH=. python extensiones/check_vulnerabilidades/scanner.py --self-check
 ```
 
+Tests del repositorio:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
 Tests de `log_viewer` (requieren Flask):
 
 ```bash

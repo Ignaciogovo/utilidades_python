@@ -5,7 +5,7 @@ las use en un proyecto que ya las tenga copiadas en su propio `utils/`.
 
 ## Convenciones
 
-- Archivos `.py` autocontenidos en `utils/`. Sin dependencias externas (solo stdlib).
+- Archivos `.py` en `utils/`, solo stdlib. Algunas utilidades dependen de otras del mismo `utils/` (ver `TUTORIAL.md`).
 - Cada utilidad expone una clase con estado y/o funciones de un solo uso.
 - Configuración por env vars cuando aplica (no se leen argumentos del CLI).
 - Cada archivo tiene un self-check ejecutable: `python -m utils.nombre`.
@@ -289,7 +289,7 @@ python -m utils.enviar_notificaciones
 
 ```python
 from utils.enviar_notificaciones import procesar
-res = procesar()   # una pasada; mira el resumen {borrados, ficheros, enviados, ...}
+res = procesar()   # una pasada; devuelve {borrados, enviados, fallidos}
 ```
 
 Cada pasada: borra viejos de `ENVIADOS_DIR` (>24h), lee `CARPETA_ERRORES/*errores_*.json`,
@@ -297,7 +297,7 @@ envía los `notificacion.email=True` (To: `to_email` del error o `EMAIL_GENERICO
 y mueve el JSON a `enviados/`. Cron lo relanza cada N minutos.
 
 Custom-roll tu propio daemon solo si necesitas algo NO cubierto (reintentos con
-backoff, envío por BBDD, multiplexado por proyecto, etc.). El script mide ~150 líneas.
+backoff, envío por BBDD, multiplexado por proyecto, etc.).
 
 ### 3. Estado persistente entre ejecuciones
 
@@ -315,7 +315,7 @@ w.append({"ultima_jornada": ultima + 1})
 ## Reglas de oro
 
 - **Copia archivo a archivo**, no instales como paquete. Cada `.py` es una unidad.
-- **No mezcles responsabilidades.** `error_system` produce JSON; `enviar_correo` los envía; el daemon que los une es código del proyecto, no de la librería.
+- **No mezcles responsabilidades.** `error_system` produce JSON; `enviar_correo` envía un correo; `enviar_notificaciones` es el daemon one-shot que los une.
 - **Usa `contexto` en los errores.** Es el punto de extensión — añade ahí datos específicos del proyecto (jornada, temporada, etc.).
 - **Self-check = test mínimo.** Si tocas una utilidad, corre `python -m utils.X` antes de cerrar el cambio.
 - **No quites la cabecera `# __version__`.** `check_updates` la lee.

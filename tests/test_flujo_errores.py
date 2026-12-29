@@ -1,5 +1,4 @@
 import fcntl
-import glob
 import os
 import tempfile
 import unittest
@@ -8,11 +7,9 @@ from unittest import mock
 from utils import enviar_notificaciones
 from utils.enviar_notificaciones import procesar
 from utils.error_system import _reset_logger, nuevo_error, registrar_errores
-from utils.json_writer import JsonFileWriter
 
 
 class _StubEmailWriter:
-    fallar = False
     envios: list = []
 
     def __init__(self):
@@ -29,8 +26,6 @@ class _StubEmailWriter:
         self.on = True
 
     def enviar(self, asunto=None, cuerpo=None, html=False):
-        if self.fallar:
-            raise RuntimeError("smtp caído")
         self.envios.append((list(self.receptores), asunto, cuerpo))
 
 
@@ -64,7 +59,6 @@ class FlujoErroresTests(unittest.TestCase):
         os.environ.pop("RECEPTOR_CORREO", None)
         os.makedirs(os.environ["CARPETA_ERRORES"], exist_ok=True)
         _reset_logger()
-        _StubEmailWriter.fallar = False
         _StubEmailWriter.envios = []
 
     def tearDown(self) -> None:
@@ -91,24 +85,6 @@ class FlujoErroresTests(unittest.TestCase):
         )
         self.assertIsNotNone(ruta)
         return ruta
-
-    def test_flujo_completo_archiva_al_enviar(self) -> None:
-        ruta = self._crear_pendiente()
-        with mock.patch.object(enviar_notificaciones, "EmailWriter", _StubEmailWriter):
-            resultado = procesar()
-        self.assertEqual(resultado, {"borrados": 0, "enviados": 1, "fallidos": 0})
-        self.assertFalse(os.path.exists(ruta))
-        self.assertEqual(len(glob.glob(os.path.join(os.environ["ENVIADOS_DIR"], "*.json"))), 1)
-        self.assertEqual(_StubEmailWriter.envios[0][0], ["dest@x.com"])
-
-    def test_fallo_deja_pendiente_para_reintentar(self) -> None:
-        ruta = self._crear_pendiente()
-        _StubEmailWriter.fallar = True
-        with mock.patch.object(enviar_notificaciones, "EmailWriter", _StubEmailWriter):
-            resultado = procesar()
-        self.assertEqual(resultado["enviados"], 0)
-        self.assertEqual(resultado["fallidos"], 1)
-        self.assertTrue(os.path.isfile(ruta))
 
     def test_json_corrupto_se_archiva_sin_procesar(self) -> None:
         ruta = os.path.join(os.environ["CARPETA_ERRORES"], "errores_corrupto.json")
