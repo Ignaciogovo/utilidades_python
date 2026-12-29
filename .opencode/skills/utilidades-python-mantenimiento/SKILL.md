@@ -43,7 +43,7 @@ Las extensiones se copian como carpeta completa. Usa `python extensiones/check_u
 ## Mantenimiento del repositorio
 
 - Validación completa: `./scripts/validar.sh`.
-- Sincronización de skills: `python scripts/skills_sync.py comprobar|actualizar|verificar|registrar`.
+- Sincronización de skills: ver `docs/skills.md` en la raíz del repositorio.
 - Al añadir una utilidad: cabecera y versión, self-check, `utils/GUIA_IA.md`, `TUTORIAL.md`, `CHANGELOG.md`, `scripts/validar.sh`, alta en `COBERTURA` de `scripts/skills_sync.py`, skill correspondiente y `registrar`.
 
-Detalle del flujo en `references/actualizacion.md`.
+Detalle de actualización de copias en `references/actualizacion.md`.

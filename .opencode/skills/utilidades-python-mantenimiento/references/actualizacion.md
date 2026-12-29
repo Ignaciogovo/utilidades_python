@@ -29,21 +29,7 @@ python -m utils.<modulo>
 
 ## Sincronización de skills del repositorio
 
-Las skills viven en `.opencode/skills/` y se sincronizan con el código y la documentación mediante `scripts/skills_sync.py`:
-
-```bash
-python scripts/skills_sync.py comprobar
-python scripts/skills_sync.py actualizar
-python scripts/skills_sync.py verificar
-python scripts/skills_sync.py registrar
-```
-
-- `comprobar` compara el snapshot actual con `.opencode/skills/.sync/estado.json` y lista cambios por utilidad, extensión o documentación.
-- `actualizar` regenera catálogos y referencias de API; no modifica `SKILL.md` ni referencias manuales.
-- `verificar` valida frontmatter, IDs, enlaces, ejemplos Python, símbolos importados y archivos generados.
-- `registrar` guarda versiones, commit, indicador `dirty`, fecha y hashes.
-
-Si un archivo generado fue editado a mano, `actualizar` y `registrar` se niegan a sobrescribirlo salvo `--forzar`, que crea una copia en `.opencode/skills/.sync/backups/`.
+El flujo completo (`comprobar`, `actualizar`, `verificar`, `registrar` y `--forzar`) está en [`docs/skills.md`](../../../../docs/skills.md).
 
 ## Añadir una utilidad
 
@@ -64,10 +50,4 @@ Si una utilidad nueva no tiene skill responsable, `verificar` falla y `comprobar
 
 ## Distribución de skills
 
-Para usar las skills en otro proyecto OpenCode sin copiarlas:
-
-```bash
-python scripts/skills_sync.py instalar /ruta/al/proyecto --aplicar
-```
-
-Añade la ruta absoluta de `.opencode/skills` al array `skills` de `opencode.json`. Sin `--aplicar` solo muestra el fragmento. Si el archivo es JSONC con comentarios, no lo modifica.
+Ver [`docs/skills.md`](../../../../docs/skills.md) (sección "Uso desde otro proyecto").

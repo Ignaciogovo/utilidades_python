@@ -38,6 +38,10 @@ class SkillsSyncTests(unittest.TestCase):
         result = ejecutar(self.root, "comprobar")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("al día", result.stdout)
+        state = json.loads((self.root / ".opencode/skills/.sync/estado.json").read_text(encoding="utf-8"))
+        self.assertNotIn("commit", state)
+        self.assertNotIn("dirty", state)
+        self.assertEqual(list((self.root / ".opencode/skills").glob("*/references/estado.json")), [])
 
     def test_detecta_utilidad_nueva_sin_cobertura(self) -> None:
         (self.root / "utils" / "nueva_util.py").write_text(

@@ -12,10 +12,8 @@ import argparse
 import ast
 import hashlib
 import json
-import os
 import re
 import shutil
-import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -64,31 +62,8 @@ def read(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace")
 
 
-def git(root: Path, *args: str) -> str | None:
-    try:
-        out = subprocess.run(
-            ["git", *args], cwd=root, capture_output=True, text=True, timeout=5
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    if out.returncode != 0:
-        return None
-    return out.stdout.strip()
-
-
-def git_meta(root: Path) -> tuple[str | None, bool]:
-    commit = git(root, "rev-parse", "HEAD")
-    status = git(root, "status", "--porcelain")
-    return commit, bool(status)
-
-
 def owner_of(unit: str, snapshot: dict[str, Any]) -> str | None:
-    if unit in snapshot.get("unidades", {}):
-        for skill, units in COBERTURA.items():
-            if unit in units:
-                return skill
-        return None
-    if unit in snapshot.get("herramientas", {}):
+    if unit in snapshot.get("unidades", {}) or unit in snapshot.get("herramientas", {}):
         for skill, units in COBERTURA.items():
             if unit in units:
                 return skill
@@ -432,11 +407,8 @@ def build_snapshot(root: Path) -> dict[str, Any]:
         tools["scripts/validar.sh"] = parse_tool(validar, root)
 
     extensions = scan_extensions(root)
-    commit, dirty = git_meta(root)
     return {
         "schema": SCHEMA,
-        "commit": commit,
-        "dirty": dirty,
         "unidades": units,
         "herramientas": tools,
         "extensiones": extensions,
@@ -748,24 +720,6 @@ def generated_contents(root: Path, snapshot: dict[str, Any]) -> dict[str, str]:
     return result
 
 
-def _estado_skill(skill: str, snapshot: dict[str, Any], stamp: str) -> dict[str, Any]:
-    entries = _unit_entries(snapshot)
-    covered = _owned_units(skill, snapshot)
-    versions = {unit: entries[unit].get("version") for unit in covered}
-    ext_versions = {}
-    if skill == EXT_SKILL:
-        ext_versions = {name: data.get("version") for name, data in snapshot.get("extensiones", {}).items()}
-    return {
-        "skill": skill,
-        "cubre": covered,
-        "versiones": versions,
-        "extensiones": ext_versions,
-        "commit": snapshot.get("commit"),
-        "dirty": snapshot.get("dirty"),
-        "sincronizado": stamp,
-    }
-
-
 def _write_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -904,22 +858,6 @@ def verify_root(root: Path, snapshot: dict[str, Any] | None = None) -> list[str]
     for unit in snapshot.get("herramientas", {}):
         if unit not in covered:
             errors.append(f"Herramienta sin skill responsable: {unit}")
-    if snapshot.get("extensiones") and EXT_SKILL not in ALL_SKILLS:
-        errors.append("Extensiones sin skill responsable")
-
-    state = _load_state(root)
-    if state is not None:
-        for skill in ALL_SKILLS:
-            rel = (SKILLS_DIR / skill / "references" / "estado.json").as_posix()
-            path = root / rel
-            if not path.is_file():
-                errors.append(f"Falta {rel}")
-                continue
-            data = json.loads(read(path))
-            expected_data = _estado_skill(skill, state, data.get("sincronizado", ""))
-            expected_data["sincronizado"] = data.get("sincronizado")
-            if data != expected_data:
-                errors.append(f"{rel} no coincide con el estado registrado")
     if not (root / "docs" / "skills.md").is_file():
         errors.append("Falta docs/skills.md")
     return errors
@@ -936,7 +874,7 @@ def cmd_verificar(root: Path) -> int:
     return 0
 
 
-def cmd_registrar(root: Path, force: bool) -> int:
+def cmd_registrar(root: Path) -> int:
     snapshot = build_snapshot(root)
     errors = verify_root(root, snapshot)
     if errors:
@@ -944,41 +882,19 @@ def cmd_registrar(root: Path, force: bool) -> int:
         for error in errors:
             print(f"- {error}")
         return 1
-    old = _load_state(root)
     stamp = datetime.now().astimezone().isoformat(timespec="seconds")
     contents = generated_contents(root, snapshot)
-    state_files: dict[str, str] = {}
-    for skill in ALL_SKILLS:
-        rel = (SKILLS_DIR / skill / "references" / "estado.json").as_posix()
-        data = _estado_skill(skill, snapshot, stamp)
-        state_files[rel] = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-
-    old_generated = old.get("generados", {}) if old else {}
-    for rel, content in state_files.items():
-        path = root / rel
-        if path.is_file() and rel in old_generated:
-            current = sha(read(path))
-            if current != old_generated[rel] and not force:
-                print(f"ERROR: {rel} fue modificado manualmente. Usa --forzar para respaldarlo.")
-                return 1
-            if current != old_generated[rel] and force:
-                _backup(root, path)
     for rel, content in contents.items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
-    for rel, content in state_files.items():
-        path = root / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8")
-
-    generados = {rel: sha(content) for rel, content in {**contents, **state_files}.items()}
+    generados = {rel: sha(content) for rel, content in contents.items()}
     new_state = dict(snapshot)
     new_state["generado"] = stamp
     new_state["generados"] = generados
     _write_json(root / STATE_REL, new_state)
     print(f"Estado registrado: {len(snapshot['unidades'])} utilidades, "
-          f"{len(snapshot['extensiones'])} extensiones, commit={snapshot['commit']}, dirty={snapshot['dirty']}")
+          f"{len(snapshot['extensiones'])} extensiones")
     return 0
 
 
@@ -1037,8 +953,7 @@ def main(argv: list[str] | None = None) -> int:
     p_act = sub.add_parser("actualizar", help="regenera catálogos y referencias de API")
     p_act.add_argument("--forzar", action="store_true")
     sub.add_parser("verificar", help="valida skills, ejemplos y referencias")
-    p_reg = sub.add_parser("registrar", help="guarda el estado de sincronización")
-    p_reg.add_argument("--forzar", action="store_true")
+    sub.add_parser("registrar", help="guarda el estado de sincronización")
     p_inst = sub.add_parser("instalar", help="añade la ruta de skills a un proyecto OpenCode")
     p_inst.add_argument("proyecto")
     p_inst.add_argument("--aplicar", action="store_true")
@@ -1053,7 +968,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "verificar":
         return cmd_verificar(root)
     if args.command == "registrar":
-        return cmd_registrar(root, args.forzar)
+        return cmd_registrar(root)
     if args.command == "instalar":
         return cmd_instalar(root, args.proyecto, args.aplicar, args.config)
     return 2

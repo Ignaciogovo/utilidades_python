@@ -1,7 +1,5 @@
 {
   "schema": 1,
-  "commit": "b9d419aa640198bc336f8eef0681db3a42bf2ece",
-  "dirty": true,
   "unidades": {
     "check_updates": {
       "tipo": "utilidad",
@@ -593,7 +591,7 @@
   },
   "documentacion": {
     "README.md": {
-      "hash": "ee38f60d89b07a7f06cf1779e1ee1f222df874a228121d8797b04c11e75430c4",
+      "hash": "232571d605ef50f6687d85e67511257ff1385a005d15ddfad57ff8a972ab94c1",
       "secciones": {
         "## Qué problema resuelve": "69b89050439b36a86e37c6a15bf626487ec90e733459dda3202959343fa70a5c",
         "## Características principales": "64b920b4a57a7bf95fac4f7a22bfb423e811ebd2d67a5a8ea8b4f7d1603aae83",
@@ -606,7 +604,7 @@
         "## Extensiones disponibles": "1c898361098ad728d60563e36acf820ad472d77c6e3a3958d956b12a29259531",
         "## Schema JSON v1 de errores": "407a8ef34a663d05b63dbd0a962d855e09af7982bc0f7d6154baf8e344dc55c6",
         "## Convención de versionado": "1e9e04834b944506139ec782e5100232bc6d1743bc82595524fbe948e607e2a7",
-        "## Estado y limitaciones conocidas": "dc5bc79fd33ac395654f800a3a2726cbe00b646ee0ec26f7e1f8f0c21b747d22",
+        "## Estado y limitaciones conocidas": "fbffe2cf90144ce44a801ed7ea678950b92498a8483d96c68147ff6878f08a1f",
         "## Licencia": "da0b6de4f4e004859d4aebb82c74a7d3066729148fa38b5185014c3c864593ab"
       }
     },
@@ -694,9 +692,9 @@
       }
     },
     "utils/GUIA_IA.md": {
-      "hash": "3f4736a5a89ab7555eb15937174d696f11618688248214824d601db65c167f0f",
+      "hash": "750fa07f855cdaff03b2ff06893553e65706fceef460270eb909adc5661792cc",
       "secciones": {
-        "## Convenciones": "ff83ed84c9ebc253cae1827752de3dfa73bd5c2937d87f0ba4de1e3a15d0f993",
+        "## Convenciones": "c210feadfaaed8aa7f8d5db017f53c2f4ac0acdd1da81dd43d168b4224f99ddf",
         "## Catálogo": "dcaa39391a13b360d3b43979bc77e90dd2a1c8ccba9a603cd9a4b0416e7087e1",
         "## API mínima por utilidad": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "### `csv_writer`": "19b9914e77cdf99cef32cb9e7496b0546b8c6cfc16de57f1f768021bf808704d",
@@ -710,9 +708,9 @@
         "## Env vars": "d787136bd9a11600d046dfddac2b074a1db795e3a7d0ec21f683c938ff5855ab",
         "## Patrones de uso frecuentes": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "### 1. Scraping → CSV + log + errores": "6bd903abd425e373ba1fb354b2e89056de37fb913506c3aec8a4e8fdd577e344",
-        "### 2. Daemon que despacha JSONs de error_system por email": "234218dba9b35e1e472b790cbc6352f0a2c4db362fe95d28d85d5cbf0f918943",
+        "### 2. Daemon que despacha JSONs de error_system por email": "afb3537e82edbd095a2ea3f32427e02449514a4d562633b42bc3e82660445498",
         "### 3. Estado persistente entre ejecuciones": "adfff1b8e6fd459aaa0e749ce00d3421448c36bd7f6bfdb14baa398e53e77133",
-        "## Reglas de oro": "46aaf288a820d1913fd0fbbb0c34bb25fdbce4ba2927662fc3d606f0abc0e81c",
+        "## Reglas de oro": "583df413d02b588d9e83853b1ac5fa58dffa5e390f4ee90e2d747fbc985091ff",
         "## Schema JSON v1 de errores (producido por `registrar_errores`)": "4b80d84a7fc2e9ed6af36cecb98d03f87712b5b56a68e487943a886b39f5a9dc"
       }
     },
@@ -731,10 +729,10 @@
       }
     },
     "docs/operacion.md": {
-      "hash": "54a22bfbae538753b4128b4be8579cdb2afb1e1ac8a2622cee26374d48bd4154",
+      "hash": "c7b9a62d7751d62d2932d690429d35a4d2030d2adfdfcadc79e95a1589e5f322",
       "secciones": {
         "## Requisitos": "ff17bf3dde903fa542b1f2a19c874e212d95cc4d1a7ea6f0d11f18b100dcfdbd",
-        "## Validación del repositorio": "c490bb01afbb3edc6d7d838dc0a7248aaa0fd96d0517e48ed70efe0cc7ebbde5",
+        "## Validación del repositorio": "332dc64b3804925f95ece15271f61c8c13bd567cbf261ef42cec0935a50d9f41",
         "## Instalar y actualizar utilidades": "0108c016256994efef8029441e703deddeba97e2f0b62b0e9b8a67f8cddbbfa8",
         "## Despliegue de extensiones": "d9dc7b07a1b7d1424fd7a2927d5157b9072c1e198c5cbf7360193a3950f63eb9",
         "## Diagnóstico y problemas habituales": "da269dde8985e7898af671effbcca0cbc555ddeb4da892e32db29dedd0d255f5",
@@ -791,7 +789,7 @@
       }
     }
   },
-  "generado": "2026-12-27T07:19:30+01:00",
+  "generado": "2026-12-29T01:47:35+01:00",
   "generados": {
     ".opencode/skills/utilidades-python/references/catalogo.md": "341affcb4522dad8aeb4b145896455eda50e238f57515b7e8d69b670ebdce452",
     ".opencode/skills/utilidades-python-archivos/references/api-generada.md": "c817da18acb56b1a488b031b15071f0d1ef37170c694386f77d484ceb9fb6f50",
@@ -799,13 +797,6 @@
     ".opencode/skills/utilidades-python-correo/references/api-generada.md": "59b7745efa4255a8e82e8530ced4674e3de51505f295236c1cf1f76758467380",
     ".opencode/skills/utilidades-python-fechas/references/api-generada.md": "535c888c62cdb351a8bc476ae962bac6be69a15828adc4e866ba2c9780347f64",
     ".opencode/skills/utilidades-python-mantenimiento/references/api-generada.md": "9eed8df87104c0d5dc0948fb8b62b7739e76352d95fd10b260723ebc744f9757",
-    ".opencode/skills/utilidades-python-extensiones/references/catalogo-extensiones.md": "d90b49b95c9b77e10cfc190dcd23f66f67d7a109a19252c4aaa941ad87734f2c",
-    ".opencode/skills/utilidades-python/references/estado.json": "271435d4e26fe44ae46db31a745e846ef57793bf387cbfa4bd7303d5aca3d7b3",
-    ".opencode/skills/utilidades-python-archivos/references/estado.json": "06075517cff41a5555105546afd50a049053e04a6596ca2a2c991ac604f32c6a",
-    ".opencode/skills/utilidades-python-errores/references/estado.json": "f7fb2d9e0a990e061ad3ab36c4c195c78a12dfa04f4ba8e357f465d32027637c",
-    ".opencode/skills/utilidades-python-correo/references/estado.json": "38c746ea110954d82e6620f0810120fabc03d0ce796f7cb0056ef9ce8c6f3db0",
-    ".opencode/skills/utilidades-python-fechas/references/estado.json": "731dac757c463aabf5246b9bfc5926f60dcfd504ea127a4d9d64bff6005dc94a",
-    ".opencode/skills/utilidades-python-mantenimiento/references/estado.json": "4568f64f376957fbd058ac090f3c0d51ce0dae911aee58fe2cf24a12eae7621c",
-    ".opencode/skills/utilidades-python-extensiones/references/estado.json": "522606a3727dfcb2a092617f13b6008bc89ef93501a64c1862b0e07422df0748"
+    ".opencode/skills/utilidades-python-extensiones/references/catalogo-extensiones.md": "d90b49b95c9b77e10cfc190dcd23f66f67d7a109a19252c4aaa941ad87734f2c"
   }
 }

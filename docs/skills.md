@@ -38,7 +38,6 @@ Cada utilidad tiene una única skill responsable. Las relaciones cruzadas se enl
 - `references/api-generada.md`: firmas, símbolos, env vars y dependencias extraídas del código. **No editar a mano.**
 - `references/catalogo.md` y `references/catalogo-extensiones.md`: catálogos generados. **No editar a mano.**
 - `references/*.md` manual: límites, seguridad, pipeline y ejemplos ampliados.
-- `references/estado.json`: versiones cubiertas, commit, indicador `dirty` y fecha de sincronización. Generado.
 
 OpenCode carga `SKILL.md` al invocar la skill y deja el resto de archivos bajo demanda. Las descripciones del frontmatter son lo que permite descubrirlas; deben mencionar el dominio y las utilidades clave.
 
@@ -69,7 +68,7 @@ Como las skills se leen de esta fuente, cualquier actualización del repositorio
 
 ## Actualización de las skills
 
-El estado de sincronización está en `.opencode/skills/.sync/estado.json`. Guarda hashes del código, API extraída con `ast`, variables de entorno, dependencias, documentación por secciones, extensiones y commit/estado del working tree. El commit es informativo; la detección real usa hashes, por lo que funciona con cambios sin commit.
+El estado de sincronización está en `.opencode/skills/.sync/estado.json`. Guarda hashes del código, API extraída con `ast`, variables de entorno, dependencias, documentación por secciones, extensiones y archivos generados. La detección usa hashes, por lo que no depende de Git ni de si hay cambios sin commit.
 
 ```bash
 python scripts/skills_sync.py comprobar
@@ -82,11 +81,11 @@ python scripts/skills_sync.py registrar
 2. `actualizar` regenera catálogo y referencias de API. No toca `SKILL.md` ni referencias manuales.
 3. La persona o el agente revisa las skills afectadas y actualiza la guía manual si hace falta.
 4. `verificar` valida frontmatter, IDs, enlaces, ejemplos Python, imports contra la API real y archivos generados.
-5. `registrar` guarda el nuevo snapshot, versiones, fecha y hashes.
+5. `registrar` guarda el nuevo snapshot, fecha y hashes de los archivos generados.
 
 Se detectan utilidades nuevas o eliminadas, cambios de versión, de firma, de símbolos públicos, de variables de entorno, de dependencias, de documentación y de extensiones. Una utilidad nueva sin skill responsable se marca como `sin_cobertura` y hace fallar `verificar`.
 
-Si un archivo generado fue editado a mano, `actualizar` y `registrar` se niegan a sobrescribirlo. Con `--forzar` crean una copia en `.opencode/skills/.sync/backups/` antes de regenerar.
+Si un archivo generado fue editado a mano, `actualizar` se niega a sobrescribirlo. Con `--forzar` crea una copia en `.opencode/skills/.sync/backups/` antes de regenerar. `registrar` exige que la verificación pase.
 
 El sistema es completamente local y funciona sin conexión. No consulta GitHub ni ejecuta comprobaciones automáticas al iniciar una tarea.
 
