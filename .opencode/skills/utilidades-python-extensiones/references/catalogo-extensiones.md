@@ -4,7 +4,7 @@
 | Extensión | Versión | Contexto de build | Copia `utils/` | Para qué sirve |
 |---|---|---|---|---|
 | `check_vulnerabilidades` | 1.0.1 | `raiz_repo` | sí | Escanea las imágenes locales de Docker con Trivy y convierte las vulnerabilidades encontradas en ficheros JSON compatibles con `utils/error_system.py`. La extensión no actualiza ni elimina imágenes. |
-| `enviar_notificaciones` | 1.1.1 | `raiz_repo` | sí | Contenedor one-shot que ejecuta `utils/enviar_notificaciones.py` para despachar por correo los JSON pendientes generados por `error_system`. Está pensado para lanzarse desde cron o un systemd timer. |
+| `enviar_notificaciones` | 1.1.2 | `raiz_repo` | sí | Contenedor one-shot que ejecuta `utils/enviar_notificaciones.py` para despachar por correo los JSON pendientes generados por `error_system`. Está pensado para lanzarse desde cron o un systemd timer. |
 | `log_viewer` | 1.0.1 | `extension` | no | Visor web retro y de solo lectura para los logs generados por `utils/error_system.py`. El encabezado permite alternar entre los temas `retro.css` (oscuro) y `classic.css` (claro original), sin JavaScript. |
 
 ## `check_vulnerabilidades`
@@ -16,7 +16,7 @@
 
 ## `enviar_notificaciones`
 
-- Dockerfile: `extensiones/enviar_notificaciones/Dockerfile` (1.1.1)
+- Dockerfile: `extensiones/enviar_notificaciones/Dockerfile` (1.1.2)
 - Contexto de build: `raiz_repo`
 - Dependencias Python: ninguna
 - Variables de entorno: `CARPETA_ERRORES`, `EMAIL_GENERICO`, `EMISOR_CORREO`, `ENVIADOS_DIR`, `LOG_CONSOLE`, `PASS_CORREO`, `PROYECTO`, `RETENCION_HORAS`, `RUTA_CONTROL`, `SMTP_HOST`, `SMTP_PORT`
