@@ -5,8 +5,8 @@ las use en un proyecto que ya las tenga copiadas en su propio `extensiones/`
 (o desplegadas por su cuenta).
 
 A diferencia de `utils/` (ficheros `.py` que se copian uno a uno), una
-extensión es una **carpeta completa**: una aplicación o servicio Docker
-autocontenido que complementa a las utilidades.
+extensión es una **carpeta completa**: una aplicación o servicio que complementa
+a las utilidades, en contenedor o directamente en el host.
 
 ## Convenciones
 
@@ -15,10 +15,11 @@ autocontenido que complementa a las utilidades.
   no archivo a archivo.
 - Puede tener dependencias propias (`requirements.txt`); nunca se instalan en
   `utils/`.
-- **Toda extensión tiene un `Dockerfile`** con cabecera estándar:
+- Las extensiones de contenedor tienen un **`Dockerfile`** y las de host su
+  script principal, con la cabecera estándar
   `# extensiones-python:nombre` + `# __version__ = "X.Y.Z"`. Bump de versión
-  cuando cambie cualquier cosa que entre en la imagen (sus ficheros propios o
-  los `utils/` que copie en el build). No quitar la cabecera.
+  cuando cambie cualquier cosa de la extensión (sus ficheros propios o los
+  `utils/` que use). No quitar la cabecera.
 - Configuración por env vars (`.env`); credenciales nunca en la imagen ni en
   el repo.
 - Cada extensión documenta su despliegue en su propio directorio y tiene un
@@ -28,9 +29,9 @@ autocontenido que complementa a las utilidades.
 
 | Extensión | Versión | Qué hace | Tipo |
 |---|---|---|---|
-| `enviar_notificaciones` | 1.1.2 | Contenedor one-shot que despacha por correo los JSON pendientes de `error_system` (envuelve `utils/enviar_notificaciones.py`) | one-shot (cron) |
-| `log_viewer` | 1.0.1 | Visor web de solo lectura para los logs de control de `error_system` | servicio web |
-| `check_vulnerabilidades` | 1.0.1 | Escáner one-shot de vulnerabilidades de imágenes Docker locales; genera JSON para `enviar_notificaciones` | one-shot (cron) |
+| `enviar_notificaciones` | 1.1.3 | Contenedor one-shot que despacha por correo los JSON pendientes de `error_system` (envuelve `utils/enviar_notificaciones.py`) | one-shot (cron) |
+| `log_viewer` | 1.0.2 | Visor web de solo lectura para los logs de control de `error_system`, con `/healthz` y `HEALTHCHECK` | servicio web |
+| `check_vulnerabilidades` | 2.0.0 | Escáner one-shot de vulnerabilidades de imágenes Docker locales; genera JSON para `enviar_notificaciones` | one-shot en host (cron/systemd) |
 
 ## Despliegue mínimo por extensión
 
@@ -47,8 +48,12 @@ docker build -f extensiones/enviar_notificaciones/Dockerfile -t enviar-notificac
 Run one-shot (cron lo relanza cada N minutos):
 
 ```bash
-docker run --rm --env-file .env -v $(pwd)/notificaciones:/app/notificaciones enviar-notificaciones
+docker run --rm --user "$(id -u):$(id -g)" --env-file .env -v $(pwd)/notificaciones:/app/notificaciones enviar-notificaciones
 ```
+
+`--user` con el uid/gid del host evita archivos de root en el volumen; ese
+usuario debe poder escribir en `notificaciones/` y en la ruta de
+`RUTA_CONTROL` (por ejemplo, `./notificaciones/control.log` o montando `logs/`).
 
 Self-check de la imagen (sin tocar nada):
 
@@ -88,33 +93,39 @@ Comportamiento: solo lee los archivos activos de la carpeta montada (no
 subcarpetas, no `historico/`); un proyecto = un `control.log` o
 `<prefijo>_control.log`; filtrado por proyecto/fechas/nivel/texto con
 paginación; nunca modifica logs. Login con usuario/contraseña; `COOKIE_SECURE=false`
-solo para HTTP local de pruebas.
+solo para HTTP local de pruebas. `GET /healthz` es público, sin sesión ni datos sensibles,
+y alimenta el `HEALTHCHECK` de la imagen (Python `urllib`, sin `curl`/`wget`). El rollback
+está en `docs/operacion.md`.
 
 ### `check_vulnerabilidades`
 
-Necesita `utils/` junto a la carpeta al construir, consulta las imágenes locales
-mediante `/var/run/docker.sock` y reutiliza `error_system` para crear los JSON
-que procesa `enviar_notificaciones`.
+Se ejecuta en el **host**, sin contenedor ni montaje de `/var/run/docker.sock`.
+Necesita Python, CLI de Docker, Trivy 0.76.1 instalado en el host y `utils/`
+junto a `extensiones/`. Consulta el inventario con el CLI de Docker y reutiliza
+`error_system` para crear los JSON que procesa `enviar_notificaciones`.
 
 ```bash
-cd /ruta/al/repo/extensiones/check_vulnerabilidades
-cp -n .env.example .env
-docker compose build --pull
-docker compose run --rm check-vulnerabilidades
+cd /opt/mi-proyecto
+cp -n extensiones/check_vulnerabilidades/.env.example extensiones/check_vulnerabilidades/.env
+set -a && . extensiones/check_vulnerabilidades/.env && set +a
+PYTHONPATH=. python extensiones/check_vulnerabilidades/scanner.py
 ```
 
+El usuario que ejecuta el escáner debe pertenecer al grupo `docker`, lo que
+equivale a root en el host: es administración de confianza, no aislamiento.
+Programación con cron/systemd, instalación verificada de Trivy, logs y rollback
+en `extensiones/check_vulnerabilidades/README.md`.
+
 Con `IMAGENES=TODAS` analiza una vez cada `ImageID` local con etiqueta. También
-admite una lista separada por comas o patrones simples. El socket Docker concede
-acceso equivalente a administrador del host: úsalo solo en un servidor de
-confianza y no lo expongas por TCP.
+admite una lista separada por comas o patrones simples.
 
 ## Relación con `utils/`
 
 - `enviar_notificaciones` copia `utils/` dentro de la imagen en el build: si
   copias esta extensión a otro sitio, necesitas también `utils/` al lado para
   construir (y esa copia se chequea con `utils/check_updates.py`).
-- `check_vulnerabilidades` también copia `utils/` dentro de la imagen para
-  reutilizar `error_system`; necesita el contexto del proyecto al construir.
+- `check_vulnerabilidades` es de host y reutiliza `utils/` en tiempo de
+  ejecución (`PYTHONPATH` apuntando a la raíz del proyecto); no tiene imagen.
 - `log_viewer` es autocontenida, pero **lee el formato de log de
   `error_system` 2.4.0**: un fichero activo por proyecto, rotaciones fechadas
   en `historico/` fuera del escaneo. Un `LOG_PREFIJO` único por productor se
@@ -157,14 +168,11 @@ argumentos corre el self-check.
 | `SECRET_KEY` | `log_viewer` | — | Mínimo 32 caracteres; genera con `secrets.token_urlsafe(48)` |
 | `COOKIE_SECURE` | `log_viewer` | `true` | `false` solo para pruebas por HTTP local |
 | `IMAGENES` | `check_vulnerabilidades` | `TODAS` | Imágenes locales, lista separada por comas o patrones |
-| `CARPETA_ERRORES` | `check_vulnerabilidades` | `/app/notificaciones` | Ruta interna de los JSON de notificación |
-| `RUTA_CONTROL` | `check_vulnerabilidades` | `/app/logs/control.log` | Log interno del escáner |
+| `CARPETA_ERRORES` | `check_vulnerabilidades` | `./notificaciones/` | Carpeta de los JSON de notificación |
+| `RUTA_CONTROL` | `check_vulnerabilidades` | `./logs/control.log` | Log del escáner |
 | `LOG_HISTORICO_DIR` | `check_vulnerabilidades` | junto a `RUTA_CONTROL` | Carpeta de rotaciones del log |
 | `LOG_PREFIJO` | `check_vulnerabilidades` | — | Prefijo del log y de los JSON |
-| `RUTA_NOTIFICACIONES_HOST` | `check_vulnerabilidades` | — | Ruta del host montada como `CARPETA_ERRORES` |
-| `RUTA_LOGS_HOST` | `check_vulnerabilidades` | — | Ruta del host montada como carpeta de logs |
-| `RUTA_ESTADO_HOST` | `check_vulnerabilidades` | — | Carpeta del host para recordar avisos enviados |
-| `ESTADO_FILE` | `check_vulnerabilidades` | `/app/estado/estado.json` | Estado interno anti-repetición |
+| `ESTADO_FILE` | `check_vulnerabilidades` | `./estado/estado.json` | Estado anti-repetición (se poda cada pasada) |
 | `SEVERIDADES` | `check_vulnerabilidades` | `HIGH,CRITICAL` | Severidades que pasa a Trivy |
 | `IGNORAR_SIN_CORREGIR` | `check_vulnerabilidades` | `1` | Excluye vulnerabilidades sin parche conocido |
 | `INCLUIR_DANGLING` | `check_vulnerabilidades` | `0` | Incluye imágenes sin etiqueta (`<none>`) |
@@ -177,8 +185,8 @@ argumentos corre el self-check.
 - **`.env` nunca se commitea** ni entra en la imagen.
 - **Los logs se montan en solo lectura** (`:ro`).
 - **Las dependencias de una extensión no se instalan en `utils/`.**
-- **Bump del `# __version__` del Dockerfile** en cualquier cambio que entre
-  en la imagen; `check_updates` lo lee.
+- **Bump del `# __version__`** en el `Dockerfile` o, en extensiones de host,
+  en su script principal; `check_updates` lo lee.
 - **Self-check antes de cerrar** un cambio en una extensión.
 
 Esta guía es autocontenida: asume que solo tienes esta carpeta
