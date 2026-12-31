@@ -2,6 +2,38 @@
 
 Historial de cambios del repositorio. Las entradas más recientes van arriba.
 
+### Migración a standard-project v0.2.1 — SAST y cierre documental
+
+- Puerta de calidad: `bandit` 1.9.4 fijado en `scripts/validar.sh` y en `.github/workflows/validacion.yml`, sobre `utils/`, `extensiones/`, `scripts/` y `tests/`; configuración y línea base justificada en `pyproject.toml` y `docs/operacion.md` (sin `--exit-zero`).
+- `docs/operacion.md`: requisitos de `bandit`, sección de SAST y estrategia de pruebas por riesgo.
+- `docs/adr/`: índice y seis ADR breves de decisiones vigentes (escáner en host, `utils/` copiables, escritura atómica, uid/gid de `enviar_notificaciones`, skills canónicas y puerta de calidad).
+- `AGENTS.md`: cláusula de seguridad frente a secretos, contenido no confiable/prompt injection, mínimo privilegio y revisión humana.
+- Documentación corregida: versión de `log_viewer` 1.0.3 en README y catálogo de extensiones; CI existente en README; estado de Flask en `docs/skills.md`; estado y validación actualizados.
+
+### check_vulnerabilidades 2.0.0 — ejecución en host sin socket de Docker
+
+- Extensión `check_vulnerabilidades` **2.0.0** (cambio incompatible): se retiran `Dockerfile` y `compose.yaml`; el escáner corre en el host con el CLI de Docker y Trivy 0.76.1 (checksum documentado), sin ningún contenedor que monte `/var/run/docker.sock`.
+- `scanner.py`: inventario con `docker image/container ls|inspect`, timeouts en Docker (30 s) y Trivy (600 s), y poda atómica de `estado.json` conservando claves de imágenes cuyo escaneo falla. Mismo schema JSON y misma carpeta de notificaciones.
+- `extensiones/check_updates.py` **1.1.0** y `scripts/skills_sync.py`: detectan también extensiones de host versionadas en su script principal.
+- `docs/expediente-check-vulnerabilidades.md`, `docs/state.md` y `docs/validacion-20261231.md`: decisión aprobada, DCK-12.1/DCK-12.2 pasan a **No aplica** a este componente, sin disparador L3 por socket y con la deuda de timeouts y poda cerrada.
+- Tests nuevos del modo host con Docker y Trivy simulados; README con instalación fijada de Trivy, cron/systemd, logs, rollback, desinstalación y seguridad honesta del grupo `docker`.
+
+### log_viewer 1.0.3 — dependencias fijadas y puerta de seguridad
+
+- Extensión `log_viewer` **1.0.3**: nuevo `requirements.lock` completo (directas y transitivas con hashes) generado con `uv 0.14.0`; el `Dockerfile` instala el lock con `--require-hashes`. Sin cambios de comportamiento ni de schema.
+- Puerta `scripts/validar.sh`: escaneo de secretos con `gitleaks` 8.30.1 (copia de trabajo e historial alcanzable; allowlist versionada `.gitleaks.toml` para hashes de `estado.json`) y de dependencias con `pip-audit` 2.10.1 sobre el lock.
+- `.github/workflows/validacion.yml`: CI mínima con permisos `contents: read`, acciones fijadas por commit y herramientas/versiones fijadas; ejecuta la misma puerta local.
+- `docs/operacion.md`: requisitos de red y herramientas, procedimiento de actualización del lock y rotación de secretos.
+
+### log_viewer 1.0.2 — señal de salud y rollback
+
+- Extensión `log_viewer` **1.0.2**: nuevo `GET /healthz` público y mínimo (`ok`, sin sesión ni datos sensibles) con test en `test_app.py`; `HEALTHCHECK` en el Dockerfile mediante `urllib` de Python (la imagen slim no trae `curl` ni `wget`).
+- `docs/operacion.md`: procedimiento para consultar la imagen en ejecución y volver a la anterior; cierra `DCK-05` y la parte de `PY-10`.
+
+### enviar_notificaciones 1.1.3 — ejecución con uid/gid del host
+
+- Extensión `enviar_notificaciones` **1.1.3**: README y guía recomiendan `--user "$(id -u):$(id -g)"` en `docker run` y cron para que los archivos del volumen pertenezcan al usuario del host; sin cambios de comportamiento ni de schema.
+
 ### json_writer 1.0.1 — escritura atómica
 
 - `utils/json_writer.py` **v1.0.1**: escritura atómica (temporal + `os.replace`), interfaz intacta.

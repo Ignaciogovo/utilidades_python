@@ -90,6 +90,19 @@ class SkillsSyncTests(unittest.TestCase):
         self.assertIn("extension_nueva", result.stdout)
         self.assertIn("utilidades-python-extensiones", result.stdout)
 
+    def test_detecta_extension_host_sin_dockerfile(self) -> None:
+        folder = self.root / "extensiones" / "host_ext"
+        folder.mkdir()
+        (folder / "scanner.py").write_text(
+            "# extensiones-python:host_ext\n# __version__ = \"1.0.0\"\n",
+            encoding="utf-8",
+        )
+        (folder / "README.md").write_text("# host_ext\n\nPrueba en host.\n", encoding="utf-8")
+        result = ejecutar(self.root, "comprobar")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("extension_nueva", result.stdout)
+        self.assertIn("utilidades-python-extensiones", result.stdout)
+
     def test_detecta_documentacion_relevante(self) -> None:
         path = self.root / "TUTORIAL.md"
         text = path.read_text(encoding="utf-8")

@@ -434,8 +434,8 @@
     "extensiones/check_updates.py": {
       "tipo": "herramienta",
       "archivo": "extensiones/check_updates.py",
-      "version": "1.0.0",
-      "hash": "0bbe46724005f5064b02e554a217c433a55bcc778167565b30fe120a385c4cfe",
+      "version": "1.1.0",
+      "hash": "3796dca6cd4703d853cae39d1fe2f42ee3dbcaa0d3c4e777b13ee01d9749aa8d",
       "descripcion": "Compara versiones de extensiones entre el repo origen y una copia destino",
       "api": [
         {
@@ -452,6 +452,11 @@
           "tipo": "funcion",
           "nombre": "extract_version",
           "firma": "extract_version(filepath: str) -> Optional[str]"
+        },
+        {
+          "tipo": "constante",
+          "nombre": "VERSION_FILES",
+          "valor": "('Dockerfile', 'scanner.py')"
         },
         {
           "tipo": "funcion",
@@ -489,20 +494,20 @@
     "scripts/validar.sh": {
       "tipo": "validacion",
       "archivo": "scripts/validar.sh",
-      "hash": "0263da8b4ee5a3e5ae7de0b00ce72c1c2f958849ca7edd6c57a17f202280d99d"
+      "hash": "d1ad968621985cd669ca98b3e4b7749ca7f997a672eb4e5ad226c6a19ddc47a2"
     }
   },
   "extensiones": {
     "check_vulnerabilidades": {
-      "version": "1.0.1",
-      "hash": "22b757750339262e75de1e335422fbbd76d61f4be9ef532903508da2a5ccb2c1",
+      "version": "2.0.0",
+      "hash": "7f47ea0a5c41a844d92b5c7dc9898b1e691eb0522f14562d1999e697ace9dac7",
+      "archivo_version": "scanner.py",
+      "modo": "host",
       "archivos": {
-        ".env.example": "e32ad5bd5f21113076dd875f9b5617ab66bd2fb4693c45597516f0c19d558d9f",
+        ".env.example": "e3ee064696a5a3e6a98ddb0870247b86d0b909500dd7aa96853209fe26573489",
         ".gitignore": "f38e7b25ca78339155f7ee1a7290dfa5c141f00b7d1e372fcebf50b0713f992d",
-        "Dockerfile": "22b757750339262e75de1e335422fbbd76d61f4be9ef532903508da2a5ccb2c1",
-        "README.md": "2a103af31693015f52d467862251fd634df009bd5f68b54720e4b6c714f776be",
-        "compose.yaml": "2904852d626fa09bcb9753a31a03175428a7595e2c835a108513aa02594c1a98",
-        "scanner.py": "3ed578d8b26cfa3f569c2c9ec34171c8ab3b2ee05805950e11d3bc9d38cb2871"
+        "README.md": "9c5a8503aa51cf1f7bae080494e75bdfca599ba08ab5b78d0a970f69521e0e39",
+        "scanner.py": "7f47ea0a5c41a844d92b5c7dc9898b1e691eb0522f14562d1999e697ace9dac7"
       },
       "env": [
         "CARPETA_ERRORES",
@@ -515,23 +520,22 @@
         "LOG_PREFIJO",
         "PROYECTO",
         "RUTA_CONTROL",
-        "RUTA_ESTADO_HOST",
-        "RUTA_LOGS_HOST",
-        "RUTA_NOTIFICACIONES_HOST",
         "SEVERIDADES",
         "SOLO_EN_USO"
       ],
       "requirements": [],
-      "copia_utils": true,
-      "contexto_build": "raiz_repo",
+      "copia_utils": false,
+      "contexto_build": "host",
       "descripcion": "Escanea las imágenes locales de Docker con Trivy y convierte las vulnerabilidades encontradas en ficheros JSON compatibles con `utils/error_system.py`. La extensión no actualiza ni elimina imágenes."
     },
     "enviar_notificaciones": {
-      "version": "1.1.2",
-      "hash": "a623c76e75ed3f6410e8c9855d0d0e79974d6e56fd7bac482373760aa94f2521",
+      "version": "1.1.3",
+      "hash": "a889fec606597d6c257564da68fedbb91fcdedf45c7840b280205bbb43f69b85",
+      "archivo_version": "Dockerfile",
+      "modo": "contenedor",
       "archivos": {
-        "Dockerfile": "a623c76e75ed3f6410e8c9855d0d0e79974d6e56fd7bac482373760aa94f2521",
-        "README.md": "ac1a628004a771f5ce136fbb8fae112a06bfdbf50b704ee9bdac46579cc7e60e"
+        "Dockerfile": "a889fec606597d6c257564da68fedbb91fcdedf45c7840b280205bbb43f69b85",
+        "README.md": "741f48c743f640baa98633ad863a2929d9d7dc68473fcd224eb10057019c6fc8"
       },
       "env": [
         "CARPETA_ERRORES",
@@ -552,23 +556,26 @@
       "descripcion": "Contenedor one-shot que ejecuta `utils/enviar_notificaciones.py` para despachar por correo los JSON pendientes generados por `error_system`. Está pensado para lanzarse desde cron o un systemd timer."
     },
     "log_viewer": {
-      "version": "1.0.1",
-      "hash": "6ad41c0512df1396fbf4711fd9a051dd4d2a6b354d45da0fbafe2c21d1c2976a",
+      "version": "1.0.3",
+      "hash": "f87a396fb70edc0083a67c4f539b3a93af35a734c55595e259d22f566a294447",
+      "archivo_version": "Dockerfile",
+      "modo": "contenedor",
       "archivos": {
         ".dockerignore": "8971d6386d77b995431117f354b3167080ee014131809488b7d356cb6a706689",
         ".env.example": "e5c49a0eed34bd9648e1ffda9f80ff732ff8c9d094934435a81fe576617c07b3",
-        "Dockerfile": "6ad41c0512df1396fbf4711fd9a051dd4d2a6b354d45da0fbafe2c21d1c2976a",
-        "README.md": "8f482afee98fa35305e133ed03d91cdc41aa63d69e77c0d08a1e88b6f0b9360e",
-        "app.py": "559a1fb6b59334ef8fc7edb4e47eb21367282057d9ade0fceab757a587b2feba",
+        "Dockerfile": "f87a396fb70edc0083a67c4f539b3a93af35a734c55595e259d22f566a294447",
+        "README.md": "0c0d39c4667771070e091c7812ea36aa448eb03b771adf5fa2b12b71a6f0dbbc",
+        "app.py": "5bb6667684b72a52479f33549e6f8503cae59b5013a371188850526d4acc3e78",
         "compose.yaml": "264d09bb8734eabf442252f33e4625baa5a4c2cfe09b98d7e6e34ce0d5737d67",
         "log_reader.py": "432d6945716e9939f738cd43438d85f2f5dc06c5c0c96201a03b135185f7ceb9",
+        "requirements.lock": "2ebc26dc98ae837a3fe1413c2cd80fc93ab5e6958568a5bd5e2d8dce3bfee5b5",
         "requirements.txt": "1c27fffd247fe7dd49e4f4319416b9e8202ea0343fb2148d7fb5a44743205840",
         "static/classic.css": "6cfeb773d790efcf0007c84fc89ac08502acaae62fe7d28916b92b1a7f1d6fdc",
         "static/retro.css": "6a67be0237b431fe5ef2d7d7ad46ed3c2f57d05cf0db1afa497cdacad4a60103",
         "templates/base.html": "0c5697ca0bf0a37ff619edaa1be4c17fd8253c112ecfd04b8f3d92eedeefd372",
         "templates/dashboard.html": "b60a0d9340a7d626cbc5842ed9dbab7aeca9360065fb2f75b94d757345c13a07",
         "templates/login.html": "a3c7860390bc0598b288e58dbecd0ecb4a51ecc4c470be33dd0ece24d0945ff8",
-        "test_app.py": "90b404c613a5aa1ba3609d073b76533be99a3d8bd08729e59c977904988bdc8c",
+        "test_app.py": "34c34271765c9a77eed49ca66e83328f3c3626f0dd2f432e089d80bfb07ba906",
         "test_log_reader.py": "aab4485a3497958ea39f3979295ea46e5392ae6d39a1eb37a769d7c916b99fc8"
       },
       "env": [
@@ -591,20 +598,20 @@
   },
   "documentacion": {
     "README.md": {
-      "hash": "232571d605ef50f6687d85e67511257ff1385a005d15ddfad57ff8a972ab94c1",
+      "hash": "dba351a5151eb031ef5c69097dfee512a3f441985c6bec7c3e285e03d54a0e3f",
       "secciones": {
         "## Qué problema resuelve": "69b89050439b36a86e37c6a15bf626487ec90e733459dda3202959343fa70a5c",
-        "## Características principales": "64b920b4a57a7bf95fac4f7a22bfb423e811ebd2d67a5a8ea8b4f7d1603aae83",
-        "## Tecnologías": "d2673f47346045e83595c28b041e1b667fa1daa6ddaa5d419e543238b4611659",
-        "## Requisitos": "f7cff2a4f6200a5fcf5299668c529a339cb4d34602af93236370b2d19fcaaede",
+        "## Características principales": "b3c1a2e740b9d23842738440803957ef880e7941232d914975eef4f09e8e7cab",
+        "## Tecnologías": "7c323f2bea862f07b2d3679ff5e935ad7489cc1aa9eca7fd26bb7130c6f64fff",
+        "## Requisitos": "81e0d3c6d5e7444605362841ea33c195645ba7f4f95d9402830abcbb76c93cda",
         "## Quickstart": "dc96824618076db25613117005ffe95240bfe507f14903fd879d9f1d57055079",
-        "## Estructura del repositorio": "e1daa50394b8726aca95277c2bb6aa76aecf04a381b368fc0c1374a3bc5516a5",
-        "## Documentación": "670105b412c4bd5d1c473c00075c2ee1a997fb8a207f6b30b072d479d95a7bcc",
+        "## Estructura del repositorio": "6cfd13a958b4a781d9d51ecd7b93239f10ca94cc13611f8c18df228e390870bc",
+        "## Documentación": "2337c26ed11bd0795c94b9c51a19575000dd3d26dfc224052a2e339801e822b2",
         "## Utilidades disponibles": "7a6e9911a8eb31cc8bbb41bab9f51a1010e9315f2d338175d39e4619eb66c026",
-        "## Extensiones disponibles": "1c898361098ad728d60563e36acf820ad472d77c6e3a3958d956b12a29259531",
+        "## Extensiones disponibles": "384a23604647137fa51e9a28c42b4d2a0f836b27265ab23245cf4ea39374bb7f",
         "## Schema JSON v1 de errores": "407a8ef34a663d05b63dbd0a962d855e09af7982bc0f7d6154baf8e344dc55c6",
-        "## Convención de versionado": "1e9e04834b944506139ec782e5100232bc6d1743bc82595524fbe948e607e2a7",
-        "## Estado y limitaciones conocidas": "fbffe2cf90144ce44a801ed7ea678950b92498a8483d96c68147ff6878f08a1f",
+        "## Convención de versionado": "89b46a6080735b7919d00baca6eb1f1fcfa94cc4d812779a9549d35eb07f65bc",
+        "## Estado y limitaciones conocidas": "750ee1a738d827a9a5df1f59d4ddf45e4a6758fc39b737cffe636a26bc54435f",
         "## Licencia": "da0b6de4f4e004859d4aebb82c74a7d3066729148fa38b5185014c3c864593ab"
       }
     },
@@ -669,8 +676,13 @@
       }
     },
     "CHANGELOG.md": {
-      "hash": "a6a9d8ef441fb53304a0c81b8c38158dc073e21baac688b6791b5057ecc070bb",
+      "hash": "e167a667d7b45bd29eebfa4bd3e72216929abb8507c81023bd716767d4e60937",
       "secciones": {
+        "### Migración a standard-project v0.2.1 — SAST y cierre documental": "7a8dee47d92e60396faf999a65902bab8d0ca933b1f2aba68ffe381ef941188c",
+        "### check_vulnerabilidades 2.0.0 — ejecución en host sin socket de Docker": "9a1707f8e033f4e2a01fd0d7cadf285359e93321e08c13fb51980f09f4dd15f0",
+        "### log_viewer 1.0.3 — dependencias fijadas y puerta de seguridad": "b63f875cad8e8fc4441c36da60cdbf1c04d8a34413d2d47e844d4f6248cb4413",
+        "### log_viewer 1.0.2 — señal de salud y rollback": "233601e03de2c7ef8d6b0829249e208fb603ed02fe9e703fa1b95302ece9c827",
+        "### enviar_notificaciones 1.1.3 — ejecución con uid/gid del host": "ca82de17c1d5aa9632b32b9469b2146e73d0a7346a644b6882d1c67b18f51b3f",
         "### json_writer 1.0.1 — escritura atómica": "089ebb8e1d9d0db7246144468323e663b89192514404f8402336dbf215bbb580",
         "### enviar_correo 1.0.3 — verificación STARTTLS": "2c5efdc92a482a80496eac6c6f0ff954bb8b3d8910352e940f06a18b10f87ae8",
         "### enviar_notificaciones 1.2.1 — despacho seguro": "3b635d7603e8a2567ad294efd02b5db1cab0e3b404d863c387cd026f03149a9d",
@@ -715,88 +727,103 @@
       }
     },
     "docs/arquitectura.md": {
-      "hash": "989d5230b552ea17410db88572e2310d74eecbd1fd5399baa6896f7c2e468e71",
+      "hash": "47a546be46d29f9f70fcae4b81b5ad3e73b146b6bf5c92003db94e33cdfcb3fe",
       "secciones": {
-        "## Visión general": "f9e526c97f35aaae9fd7f2e255a1fb3c40d6f26a5dc132b690c12cf60ebb62df",
+        "## Visión general": "274af6a5c8e4491b59bd90a979a8c382217b87dde05804de6444b1ea919d6b99",
         "## Componentes de `utils/`": "8713ddb34ea22074ec2695e733d0137a734eb336c83338a78fbe7af579ecb080",
-        "## Componentes de `extensiones/`": "7c3aaa1d48d89db14993b723b9d94593d0e56ac42ec30a5621d42b466cdccb81",
+        "## Componentes de `extensiones/`": "0d76dac1174d53890a5e4c5324bef20b00a996df42cdc0486a836381513afb82",
         "## Flujos principales": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "### Productor de errores → notificación por correo": "9eaa764f84e7ab7b2c0b7146e41d80a129ecbf7daeee2ae45196380991d8aafb",
-        "### Escaneo de vulnerabilidades": "34f6c9ae2867e65aa84c078b39f499ed941521b8264b807f4ec456ba8b7b7ec9",
+        "### Escaneo de vulnerabilidades": "115599706caf2bd3024dd1d3b6eb2a3daf6d6176a4ee1ea8176eb3d3f837a43d",
         "### Visor de logs": "ae0eb263bca6d3b269ef042b3840be3dd092f2b5739813ff7cefb0eb964a8b86",
         "## Configuración y persistencia": "b42f1558072593b770d0f3cc45520afcfc9afa824aaa5132ccd9c4aeaa3904ae",
-        "## Integraciones externas": "059b8bb958862aa9b672452d2b6eba2333c0babe3003bac9f097117e7d424c6c"
+        "## Integraciones externas": "4e079c8565d7dfbc934cc64c7be717751999bf1a9d0f29f53ac002cc41e03588"
       }
     },
     "docs/operacion.md": {
-      "hash": "c7b9a62d7751d62d2932d690429d35a4d2030d2adfdfcadc79e95a1589e5f322",
+      "hash": "8e20b7342d7375d78029443b7c0d9fc751ea7c0d65e48ead95004bb17cc6a11e",
       "secciones": {
-        "## Requisitos": "ff17bf3dde903fa542b1f2a19c874e212d95cc4d1a7ea6f0d11f18b100dcfdbd",
-        "## Validación del repositorio": "332dc64b3804925f95ece15271f61c8c13bd567cbf261ef42cec0935a50d9f41",
+        "## Requisitos": "a6315cf66354977e7e65f07050c5bed7d5c78ef4901d947fb4ac0eae9f1c2dca",
+        "## Validación del repositorio": "49fd511f3d34af5db9f329a48f5b5d05854ea2be7560e343094241aadb063520",
+        "## Puerta de seguridad y cadena de suministro": "7f6b70c5ef1dc4759d0a4986ee3af77e665f774f952594249e41b6c3d120c231",
+        "### SAST con bandit": "4a706992889d7b558a65d8f10f692660d4402c0f51f5825cebd933ce498c4d08",
+        "## Estrategia de pruebas por riesgo": "6c2678d2e457bdde381915f1a9b8246276029d044288dcc02684d762e8e714d5",
+        "### Lock y actualización de dependencias de `log_viewer`": "548345b1779a8c6916e5e2119b21890b7dd25cb42257bd3ebac381a734e4018d",
+        "## Rotación de secretos": "63fd1df389b6834e358bb52c0589ca8b4dc9d29a9c50e650c5e3be24583e0b1a",
         "## Instalar y actualizar utilidades": "0108c016256994efef8029441e703deddeba97e2f0b62b0e9b8a67f8cddbbfa8",
-        "## Despliegue de extensiones": "d9dc7b07a1b7d1424fd7a2927d5157b9072c1e198c5cbf7360193a3950f63eb9",
-        "## Diagnóstico y problemas habituales": "da269dde8985e7898af671effbcca0cbc555ddeb4da892e32db29dedd0d255f5",
-        "## Mantenimiento": "f8ec719b0b98c10694c176333bc2d8c0010dba7cccdb0c35e0ca151a4c857249"
+        "## Despliegue de extensiones": "5c6f12fe576207290faa3763919451714acb768009b2a46a6942ddbd95a01ef5",
+        "## Salud y rollback de log_viewer": "749b88c3ed37797a71c900301fc81fb74ad61c329973bbeb5df95ab5648b1688",
+        "## Diagnóstico y problemas habituales": "4c8e858caf58b9ce43ec1746eb89e5b6cc107038c44d29259118571bd84171f3",
+        "## Mantenimiento": "5d4ca735e8e3f7737a216daa04a112b52d020324c6e24188bb81782a371b1fd5"
       }
     },
     "extensiones/README.md": {
-      "hash": "1884bcc2469762687f85fa284b3548d66fc4ba6e32e0c52e11a3b779f1ab2af8",
+      "hash": "eae0bacd67ac1f62fbfaf96dbdbfa24f2efea202e86a45e768305f54764d3b71",
       "secciones": {}
     },
     "extensiones/GUIA_IA.md": {
-      "hash": "af434e68d3dc6531c37c9f8e196e85ee3c780cc85c4ff3c1f4630df67ced3a37",
+      "hash": "f36e4cbc0e43238e329b06c725811809d0b26503b33b8acb00f9919ec7590e84",
       "secciones": {
-        "## Convenciones": "df85ea285917c747eb97c995be41c30a881ed33ef3a5dd09631606a9a522526d",
-        "## Catálogo": "d10a912ed8a571482fbe1d1e3b125a26b17d9d32ea4ab3fd3c64d70ba019752d",
+        "## Convenciones": "564d2aed2438f67cf7e653166cde6e23cd76f4a5d08a48a76c6fd25fdae5aaf3",
+        "## Catálogo": "df56d71bdbf86f0a0d1b052cb5cb087d26b23c4b9c7928e8950ffdfb10ef8f68",
         "## Despliegue mínimo por extensión": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "### `enviar_notificaciones`": "43142f72dd47effb0b5d088d3a5a54e35218177b1efb8a8846a1ce6e961dcd24",
-        "### `log_viewer`": "53e159371bf8294af1b01ac49a8d7a8142cd507c65678704ee0745eb43f4d143",
-        "### `check_vulnerabilidades`": "f62f217585df0159702f82b26cfe41c9c80f70aba5174a1c20a74e816895ab7e",
-        "## Relación con `utils/`": "d5b2f2f8200ed9153229c80db8b1ca9827010e5c67ff65ea889df9279f1892bb",
+        "### `enviar_notificaciones`": "15a8f0e330f124a10115fee618489917d933b75a410c4718bf2fdfed7619a77b",
+        "### `log_viewer`": "07a473f0854da41643df322b99898e62883aed47d039af0ebc6619fbb801e3c1",
+        "### `check_vulnerabilidades`": "874ed0a5c687a31ed34e913f39ca886c8b0f16e5941e142473f027be2fb1befa",
+        "## Relación con `utils/`": "8befc9ce0d8c12d0619abf4a72fc6bdd21621fe462290d3f48b04e25ee983f2c",
         "## Mantener copias actualizadas": "5cfb376407fb06d607e27887c6d863639dd785a5f527b8ff914f37775b7edf2b",
-        "## Env vars": "c89756398ee846ad4cc6af3d8c78f8aba36d1c3cf9a336b2a7d91be201836aa7",
-        "## Reglas de oro": "7b6b285d33e49adc1bba248c47d94e3b2070021d96402072bf73c990e71f7c38"
+        "## Env vars": "dc5fb4265043d4ccb59c06702a7cc79b4f35a8eb73ac84d55ec39df8f882eeb7",
+        "## Reglas de oro": "28faaa40cc5e537005281e524e59bb05bf7201a66eeb4fe39666e0d867ee5c68"
       }
     },
     "extensiones/check_vulnerabilidades/README.md": {
-      "hash": "2a103af31693015f52d467862251fd634df009bd5f68b54720e4b6c714f776be",
+      "hash": "9c5a8503aa51cf1f7bae080494e75bdfca599ba08ab5b78d0a970f69521e0e39",
       "secciones": {
-        "## Instalación": "75c3638c4bcaafd02ca9782760227feed4e4b2440aef618eba45578671217e43",
-        "## Uso": "14e079e6343312f5c88e7016cf854b3a4c35843a52a1ffd5df956d357484914d",
-        "## Notificaciones": "01a5f008946bf91e35c2e8bf1f5d814015e3c0bb22dcd00c92b193ee9bfa0b99",
-        "## Self-check": "d92f3b53eda341c5c91a2dbef1d3fea7818df11ab1d57a681af73493a79603c0",
-        "## Seguridad": "294e31033f108d3a64f5f8b4ef978003a159f61f2cf286ca2e1dcff296736d8e"
+        "## Requisitos": "cf85b2042dd50d02f7678d0bd09f7270ed4cb0dcacc0d7f7382b98c4a9440952",
+        "## Instalación": "47273745623fe4858b1acc27b92048a38ccac43cd067cb3e8ef57b588e4810e3",
+        "### Instalar Trivy 0.76.1": "2f2bae6dcf302d23c8e8736ba2d823fc5f54f4368c4afcc2bbe3191c2e71dc0b",
+        "## Uso": "5084534b02bb1786601e3abbd2e6e4e745f9f15dbf9ea13310c26ca94a9d9174",
+        "## Programación": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "### Cron del usuario": "a405b5aea71ddad3c3c1b07933e4e6bf35b1e89668fac5f224164e92928564fe",
+        "### systemd timer": "052ad1dc852cbafddfbed4923430df0ec7d62dfb332503977f43c5c037760a47",
+        "## Logs": "ccc077d94bdc35972d952809e9d5f1a904ec144b8a76ca2c2a981a06a1504776",
+        "## Notificaciones y estado": "e6e1b9c57be595974a468424f7ad26080f32f2ef7eff6bf79ddce9ec9c901be7",
+        "## Self-check": "9c035895e52f9cef43bf5b5fafc7a0bd56f3cb3e73b15b00d3a240d79f7f0b75",
+        "## Seguridad": "93ebc49de7395334befc8fcf14966d8a28d53e6ecc9ade0534d5d9adc58db0a3",
+        "## Rollback": "92d4b03e2204415e3a351ec01b921b808e4ad51d7ce592b37db444f46cbf5101",
+        "## Desinstalar": "778533eab35f88fefad2e5640c90a02f44fe14ef1c312dece77f88d45da36e86"
       }
     },
     "extensiones/enviar_notificaciones/README.md": {
-      "hash": "ac1a628004a771f5ce136fbb8fae112a06bfdbf50b704ee9bdac46579cc7e60e",
+      "hash": "741f48c743f640baa98633ad863a2929d9d7dc68473fcd224eb10057019c6fc8",
       "secciones": {
-        "## Configuración": "2a9f0b5c0224b74320d116f69206775d5293afa1efb5ac1f34ef3e7b4e2bcc85",
+        "## Configuración": "3557da549948759aa804de211a7d78b39c2c7d904b8a0d83df3f1935e8726200",
         "## Build": "3b9c92665270a68d9ac178811f5d9792b8fb1e78950d58b877a51faa92a237d4",
-        "## Ejecución": "815a48f1df95b9c1c6642ec387bc9a078eaf806ddffc1f62b632cb16a5dbd667",
-        "## Cron (host, cada 5 minutos)": "c538347a72d8b10a3b096618556ec71f48072574aecc09b5ac7c85f7b16740a0",
+        "## Ejecución": "561346f9cf2422005ce0eb8a18037c13a98ab559fd74f710695ad034acdbdbf4",
+        "## Cron (host, cada 5 minutos)": "31025fb125fc89199c465d897a8b2d6607637b09e75f44fad1030408d7f426ee",
         "## Self-check": "925369a1a5ef7a05186b25c35478b0dbc66ed583d68bb9ee7fea43c09f8f272c",
-        "## Notas": "f2af500ef2462d846e397116ab5586e077611bf82a9be36d364f30138f215556"
+        "## Notas": "8a1fa6e65990d5a77fd72121f047819b326a62c26d28fb4ac889c03d52f35e24"
       }
     },
     "extensiones/log_viewer/README.md": {
-      "hash": "8f482afee98fa35305e133ed03d91cdc41aa63d69e77c0d08a1e88b6f0b9360e",
+      "hash": "0c0d39c4667771070e091c7812ea36aa448eb03b771adf5fa2b12b71a6f0dbbc",
       "secciones": {
         "## Comportamiento": "6ad8833f929aae01a71c66b5170dbdf0cd0c28772798ac7828a47802c3fe964a",
         "## Rotación del productor": "52075653f905bdaa0e50167fc916b1eb8f0ada08a8a44d4b4e2655dd6a78f804",
-        "## Ejecutar sin Docker": "9e87c5c9524d9f0ca5f769da69268b91addb23e15fee02b7b0be051b0ca08f80",
-        "## Docker Compose": "7eaf78ab440fa0e854481f2d75813ae1bf83668bc44929d2394fcc07e013d7a4"
+        "## Ejecutar sin Docker": "af2e030083ce6d156f0b9eeee8736a0f2b0571f72fb216295fc7864b885186bb",
+        "## Salud": "0e8e3efd5362ec67c96b249aff2b4cbaf771f6f440c2290874a61c6a87328a00",
+        "## Docker Compose": "a3390bf7a132e74d544547df0223ebd5e205183b32617406caed004470c080c6"
       }
     }
   },
-  "generado": "2026-12-29T01:47:35+01:00",
+  "generado": "2026-12-31T19:14:01+01:00",
   "generados": {
-    ".opencode/skills/utilidades-python/references/catalogo.md": "341affcb4522dad8aeb4b145896455eda50e238f57515b7e8d69b670ebdce452",
+    ".opencode/skills/utilidades-python/references/catalogo.md": "9108b8271ac2be3b00a2c7a95b907e45a2ab94e9b852a5fde196a8a74551d281",
     ".opencode/skills/utilidades-python-archivos/references/api-generada.md": "c817da18acb56b1a488b031b15071f0d1ef37170c694386f77d484ceb9fb6f50",
     ".opencode/skills/utilidades-python-errores/references/api-generada.md": "1de692a8f5ef49c5ba2f4313c936c7caf1ccd3542faddebce8664c493452b2a9",
     ".opencode/skills/utilidades-python-correo/references/api-generada.md": "59b7745efa4255a8e82e8530ced4674e3de51505f295236c1cf1f76758467380",
     ".opencode/skills/utilidades-python-fechas/references/api-generada.md": "535c888c62cdb351a8bc476ae962bac6be69a15828adc4e866ba2c9780347f64",
-    ".opencode/skills/utilidades-python-mantenimiento/references/api-generada.md": "9eed8df87104c0d5dc0948fb8b62b7739e76352d95fd10b260723ebc744f9757",
-    ".opencode/skills/utilidades-python-extensiones/references/catalogo-extensiones.md": "d90b49b95c9b77e10cfc190dcd23f66f67d7a109a19252c4aaa941ad87734f2c"
+    ".opencode/skills/utilidades-python-mantenimiento/references/api-generada.md": "3e66269c2d6779d9c069dbebf3a4608ca23577f2afa6544921f2928a6f8ed62b",
+    ".opencode/skills/utilidades-python-extensiones/references/catalogo-extensiones.md": "575fdd459752684a858a7b08b96b7cccd5456f57fe9959bcd2b743aeee623511"
   }
 }

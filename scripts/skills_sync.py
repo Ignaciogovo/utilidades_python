@@ -304,8 +304,10 @@ def scan_extensions(root: Path) -> dict[str, Any]:
         return result
     for folder in sorted(p for p in base.iterdir() if p.is_dir()):
         dockerfile = folder / "Dockerfile"
-        if not dockerfile.is_file():
+        scanner = folder / "scanner.py"
+        if not dockerfile.is_file() and not scanner.is_file():
             continue
+        version_file = dockerfile if dockerfile.is_file() else scanner
         ignored_dirs = _ignored_dirs(folder)
         files: dict[str, str] = {}
         env: set[str] = set()
@@ -333,8 +335,9 @@ def scan_extensions(root: Path) -> dict[str, Any]:
                 env.update(PY_ENV_RE.findall(read(path)))
             if path.name.startswith("compose.y") and path.suffix in {".yml", ".yaml"}:
                 env.update(COMPOSE_VAR_RE.findall(read(path)))
-        docker_text = read(dockerfile)
-        version_match = VERSION_RE.search("\n".join(docker_text.splitlines()[:10]))
+        docker_text = read(dockerfile) if dockerfile.is_file() else ""
+        version_text = read(version_file)
+        version_match = VERSION_RE.search("\n".join(version_text.splitlines()[:10]))
         requirements: list[str] = []
         req = folder / "requirements.txt"
         if req.is_file():
@@ -344,14 +347,17 @@ def scan_extensions(root: Path) -> dict[str, Any]:
                 if line.strip() and not line.strip().startswith("#")
             ]
         copies_utils = "COPY utils/" in docker_text
+        modo = "contenedor" if dockerfile.is_file() else "host"
         result[folder.name] = {
             "version": version_match.group(1) if version_match else None,
-            "hash": sha(docker_text),
+            "hash": sha(version_text),
+            "archivo_version": version_file.name,
+            "modo": modo,
             "archivos": files,
             "env": sorted(env),
             "requirements": requirements,
             "copia_utils": copies_utils,
-            "contexto_build": "raiz_repo" if copies_utils else "extension",
+            "contexto_build": ("raiz_repo" if copies_utils else "extension") if modo == "contenedor" else "host",
             "descripcion": _extension_description(folder / "README.md"),
         }
     return result
@@ -534,7 +540,7 @@ def compare_snapshots(old: dict[str, Any], new: dict[str, Any]) -> list[dict[str
         if a.get("version") != b.get("version"):
             add("extension_version", name, f"{a.get('version')} -> {b.get('version')}", [EXT_SKILL])
         if a.get("hash") != b.get("hash"):
-            add("extension_dockerfile", name, "Dockerfile cambiado", [EXT_SKILL])
+            add("extension_versionado", name, "archivo versionado cambiado", [EXT_SKILL])
         if a.get("archivos") != b.get("archivos"):
             old_files, new_files = a.get("archivos", {}), b.get("archivos", {})
             diff = sorted(
@@ -684,21 +690,23 @@ def render_extension_catalog(snapshot: dict[str, Any]) -> str:
         "<!-- GENERADO por scripts/skills_sync.py. No editar a mano. -->",
         "# Catálogo de extensiones",
         "",
-        "| Extensión | Versión | Contexto de build | Copia `utils/` | Para qué sirve |",
-        "|---|---|---|---|---|",
+        "| Extensión | Versión | Modo | Contexto de build | Copia `utils/` | Para qué sirve |",
+        "|---|---|---|---|---|---|",
     ]
     for name, data in snapshot.get("extensiones", {}).items():
         desc = (data.get("descripcion") or "").replace("|", "\\|")
         lines.append(
-            f"| `{name}` | {data.get('version') or '?'} | `{data.get('contexto_build')}` | "
-            f"{'sí' if data.get('copia_utils') else 'no'} | {desc} |"
+            f"| `{name}` | {data.get('version') or '?'} | {data.get('modo', 'contenedor')} | "
+            f"`{data.get('contexto_build')}` | {'sí' if data.get('copia_utils') else 'no'} | {desc} |"
         )
     lines.append("")
     for name, data in snapshot.get("extensiones", {}).items():
+        archivo = data.get("archivo_version") or ("Dockerfile" if data.get("modo", "contenedor") == "contenedor" else "scanner.py")
         lines.extend([
             f"## `{name}`",
             "",
-            f"- Dockerfile: `extensiones/{name}/Dockerfile` ({data.get('version') or 'sin versión'})",
+            f"- Archivo versionado: `extensiones/{name}/{archivo}` ({data.get('version') or 'sin versión'})",
+            f"- Modo: `{data.get('modo', 'contenedor')}`",
             f"- Contexto de build: `{data.get('contexto_build')}`",
             f"- Dependencias Python: {', '.join(f'`{r}`' for r in data.get('requirements', [])) or 'ninguna'}",
             "- Variables de entorno: " + (", ".join(f"`{v}`" for v in data.get("env", [])) or "ninguna"),

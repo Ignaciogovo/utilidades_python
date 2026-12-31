@@ -30,7 +30,7 @@ Cada utilidad tiene una única skill responsable. Las relaciones cruzadas se enl
 | `utilidades-python-correo` | Envío SMTP directo y credenciales | Cola de errores |
 | `utilidades-python-fechas` | Conversión y validación de fechas | Zonas horarias o horas |
 | `utilidades-python-mantenimiento` | Instalar, actualizar, versionar, self-checks y sincronizar skills | Lógica funcional de utilidades |
-| `utilidades-python-extensiones` | Build, Compose, volúmenes, variables y seguridad Docker | Semántica de las utilidades |
+| `utilidades-python-extensiones` | Contenedor, host, Compose, volúmenes, variables y seguridad | Semántica de las utilidades |
 
 ## Contenido de una skill
 
@@ -99,7 +99,7 @@ El sistema es completamente local y funciona sin conexión. No consulta GitHub n
 
 ## Añadir una extensión
 
-1. Crear `extensiones/<nombre>/` con `Dockerfile` versionado, `README.md`, Compose si aplica y self-check.
+1. Crear `extensiones/<nombre>/` con `README.md`, self-check y versión en el `Dockerfile` (contenedor) o en el script principal (host); Compose si aplica y es de contenedor.
 2. Añadirla a `extensiones/README.md`, `extensiones/GUIA_IA.md` y `scripts/validar.sh` si su self-check es local.
 3. Actualizar `utilidades-python-extensiones`.
 4. Ejecutar el flujo de sincronización y la validación completa.
@@ -110,7 +110,7 @@ El sistema es completamente local y funciona sin conexión. No consulta GitHub n
 ./scripts/validar.sh
 ```
 
-El script ejecuta los self-checks de `utils/`, los de las herramientas de extensiones y `python scripts/skills_sync.py verificar`. Los tests de `log_viewer` solo se ejecutan si Flask está instalado; la verificación de skills no depende de Flask.
+El script ejecuta los self-checks de `utils/`, los de las herramientas de extensiones y `python scripts/skills_sync.py verificar`, además del lint, SAST, tests, `gitleaks` y `pip-audit`. Exige Flask y las herramientas de seguridad en el entorno; falla si faltan. La verificación de skills no depende de Flask.
 
 ## Resolución de problemas
 

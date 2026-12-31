@@ -22,7 +22,7 @@ Contrato extraído del código actual. La semántica, límites y ejemplos viven 
 - Internas: ninguna
 - Externas: ninguna
 
-## `extensiones/check_updates.py` (1.0.0)
+## `extensiones/check_updates.py` (1.1.0)
 
 - Archivo: `extensiones/check_updates.py`
 - Self-check: `python extensiones/check_updates.py`
@@ -31,6 +31,7 @@ Contrato extraído del código actual. La semántica, límites y ejemplos viven 
 - `VERSION_RE = re.compile('__version__\\s*=\\s*["\\\']([\\d.]+)["\\\']')`
 - `parse_version(v: str) -> Tuple[int, ...]`
 - `extract_version(filepath: str) -> Optional[str]`
+- `VERSION_FILES = ('Dockerfile', 'scanner.py')`
 - `find_extensions(parent_dir: str) -> Dict[str, str]`
 - `compare(source_dir: str, dest_dir: str) -> List[Tuple[str, str, str, str]]`
 - `print_report(source_dir: str, dest_dir: str, rows: List[Tuple[str, str, str, str]]) -> int`

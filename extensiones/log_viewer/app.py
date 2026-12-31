@@ -47,6 +47,8 @@ def _template_globals():
 
 @app.before_request
 def _require_login():
+    if request.endpoint == "healthz":
+        return None
     theme = request.args.get("theme")
     if theme in {"classic", "retro"}:
         session["theme"] = theme
@@ -65,6 +67,11 @@ def _security_headers(response):
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["Cache-Control"] = "no-store"
     return response
+
+
+@app.get("/healthz")
+def healthz():
+    return "ok\n", 200, {"Content-Type": "text/plain; charset=utf-8"}
 
 
 @app.route("/login", methods=["GET", "POST"])

@@ -6,9 +6,9 @@
 
 - **`utils/`**: módulos Python reutilizables que se copian archivo a archivo
   en el `utils/` de otro proyecto. Solo usan la biblioteca estándar.
-- **`extensiones/`**: aplicaciones y servicios Docker que complementan a las
-  utilidades. Cada extensión es una carpeta autocontenida con su propio
-  `Dockerfile` y su documentación.
+- **`extensiones/`**: aplicaciones y servicios que complementan a las
+  utilidades, en contenedor o en el host. Cada extensión es una carpeta
+  autocontenida con su documentación y su versión.
 
 ```mermaid
 flowchart LR
@@ -18,8 +18,8 @@ flowchart LR
     CV["extensiones/check_vulnerabilidades"]
     LV["extensiones/log_viewer"]
     SMTP["SMTP"]
-    DOCKER["Docker socket"]
-    TRIVY["Trivy"]
+    DOCKER["Docker CLI (host)"]
+    TRIVY["Trivy (host)"]
     FS["Ficheros: JSON y logs"]
 
     U --> P
@@ -33,8 +33,10 @@ flowchart LR
     LV --> FS
 ```
 
-Las extensiones `enviar_notificaciones` y `check_vulnerabilidades` copian
-`utils/` dentro de la imagen durante el build; `log_viewer` es autocontenida.
+`enviar_notificaciones` copia `utils/` dentro de la imagen durante el build;
+`check_vulnerabilidades` reutiliza `utils/` en el host con `PYTHONPATH`;
+`log_viewer` es autocontenida. Las decisiones significativas están en
+[`docs/adr/README.md`](adr/README.md).
 
 ## Componentes de `utils/`
 
@@ -58,13 +60,13 @@ en la cabecera `# utilidades-python:nombre` + `# __version__`.
 |---|---|---|
 | `enviar_notificaciones/` | One-shot (cron/systemd) | Ejecuta `utils/enviar_notificaciones.py` dentro de una imagen Python |
 | `log_viewer/` | Servicio web | Lee logs activos de `error_system` y los muestra con login y filtros |
-| `check_vulnerabilidades/` | One-shot (cron/systemd) | Consulta imágenes locales de Docker, las escanea con Trivy y genera JSON compatibles con `error_system` |
+| `check_vulnerabilidades/` | One-shot en host (cron/systemd) | Consulta imágenes locales con el CLI de Docker, las escanea con Trivy y genera JSON compatibles con `error_system`; sin contenedor ni `docker.sock` |
 | `check_updates.py` | CLI | Compara versiones de extensiones entre origen y destino |
 
-Cada extensión versiona su `Dockerfile` con la cabecera
-`# extensiones-python:nombre` + `# __version__`. El bump es obligatorio cuando
-cambia cualquier archivo que entre en la imagen, incluidos los `utils/` que
-copie el build.
+Las extensiones de contenedor versionan su `Dockerfile` y las de host su script
+principal, con la cabecera `# extensiones-python:nombre` + `# __version__`. El
+bump es obligatorio cuando cambia cualquier archivo de la extensión, incluidos
+los `utils/` que use.
 
 ## Flujos principales
 
@@ -101,9 +103,9 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    CV["check_vulnerabilidades/scanner.py"]
-    D["Docker API (socket)"]
-    T["Trivy"]
+    CV["check_vulnerabilidades/scanner.py (host)"]
+    D["Docker CLI"]
+    T["Trivy (host)"]
     S["Estado anti-repetición"]
     J["JSON en CARPETA_ERRORES"]
     EN["enviar_notificaciones"]
@@ -115,9 +117,10 @@ flowchart LR
     J --> EN
 ```
 
-- Consulta contenedores/imágenes mediante el socket de Docker.
-- Ejecuta Trivy y agrupa los hallazgos por imagen.
-- Guarda en `ESTADO_FILE` las claves ya notificadas para no repetir avisos.
+- Consulta contenedores/imágenes con el CLI de Docker en el host, con timeouts.
+- Ejecuta el binario de Trivy del host y agrupa los hallazgos por imagen.
+- Guarda en `ESTADO_FILE` las claves ya notificadas y poda las de imágenes o
+  hallazgos desaparecidos; conserva las de imágenes cuyo escaneo falló.
 - Genera un resumen JSON por imagen con vulnerabilidades nuevas; sin
   vulnerabilidades no escribe notificación.
 - Códigos de salida: `0` sin vulnerabilidades, `1` con vulnerabilidades,
@@ -152,9 +155,10 @@ flowchart LR
 
 - **SMTP** (Gmail por defecto, configurable con `SMTP_HOST`/`SMTP_PORT`) para
   `enviar_correo` y `enviar_notificaciones`.
-- **Docker socket** (`/var/run/docker.sock`) y **Trivy** para
-  `check_vulnerabilidades`.
+- **CLI de Docker** y **Trivy 0.76.1** en el host para
+  `check_vulnerabilidades`; ningún contenedor monta `/var/run/docker.sock`.
 - **Sistema de archivos** para JSON de errores, logs de control, rotaciones
   históricas y estado anti-repetición.
-- **Docker Compose** para `log_viewer` y `check_vulnerabilidades`; la extensión
-  `enviar_notificaciones` se documenta con `docker run` porque es one-shot.
+- **Docker Compose** para `log_viewer`; `enviar_notificaciones` se documenta con
+  `docker run` porque es one-shot y `check_vulnerabilidades` con cron/systemd del
+  host.

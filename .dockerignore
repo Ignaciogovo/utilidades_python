@@ -1,0 +1,18 @@
+# Contexto raíz de Docker: los .env reales, .git, cachés y datos locales no deben llegar al daemon.
+.git
+.gitignore
+.opencode
+**/.env
+**/.env.*
+**/__pycache__
+**/*.py[cod]
+**/.venv
+**/.pytest_cache
+.ruff_cache
+pruebas
+tests
+**/logs
+**/notificaciones
+**/estado
+**/estado.json
+**/*.log

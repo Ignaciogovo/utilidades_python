@@ -23,6 +23,6 @@
 
 | Extensión | Versión | Skill responsable |
 |---|---|---|
-| `check_vulnerabilidades` | 1.0.1 | `utilidades-python-extensiones` |
-| `enviar_notificaciones` | 1.1.2 | `utilidades-python-extensiones` |
-| `log_viewer` | 1.0.1 | `utilidades-python-extensiones` |
+| `check_vulnerabilidades` | 2.0.0 | `utilidades-python-extensiones` |
+| `enviar_notificaciones` | 1.1.3 | `utilidades-python-extensiones` |
+| `log_viewer` | 1.0.3 | `utilidades-python-extensiones` |

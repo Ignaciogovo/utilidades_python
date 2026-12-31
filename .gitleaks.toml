@@ -1,0 +1,16 @@
+title = "utilidades_python"
+
+[extend]
+useDefault = true
+
+# Falsos positivos conocidos: hashes SHA-256 en el estado de sincronizacion
+# de skills. Cualquier otro hallazgo en ese archivo sigue siendo un secreto.
+[[rules]]
+id = "generic-api-key"
+
+    [[rules.allowlists]]
+    description = "Hashes SHA-256 del estado de skills, no credenciales"
+    condition = "AND"
+    paths = ['''(?:^|/)\.opencode/skills/\.sync/estado\.json$''']
+    regexTarget = "secret"
+    regexes = ['''^[0-9a-f]{64}$''']
