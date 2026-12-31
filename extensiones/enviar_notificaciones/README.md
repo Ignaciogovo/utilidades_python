@@ -22,7 +22,7 @@ ENVIADOS_DIR=./notificaciones/enviados/
 RETENCION_HORAS=24
 
 PROYECTO=mi_proyecto
-RUTA_CONTROL=./logs/control.log
+RUTA_CONTROL=./notificaciones/control.log
 LOG_CONSOLE=1
 ```
 
@@ -40,15 +40,25 @@ docker build -f extensiones/enviar_notificaciones/Dockerfile -t enviar-notificac
 
 ```bash
 docker run --rm \
+  --user "$(id -u):$(id -g)" \
   --env-file .env \
   -v $(pwd)/notificaciones:/app/notificaciones \
   enviar-notificaciones
 ```
 
+`--user` ejecuta el contenedor con tu uid/gid del host, así los JSON enviados,
+el log y el lock se crean con ese dueño y no como root. Ajusta uid/gid si lo
+lanzas con otro usuario (por ejemplo, el de cron) y asegúrate de que ese
+usuario puede escribir en el directorio montado. Si prefieres el log en
+`./logs/control.log`, monta también `./logs` con permisos de escritura para ese
+uid/gid; si no, usa una ruta dentro de `notificaciones/` como en el `.env` de
+arriba.
+
 ## Cron (host, cada 5 minutos)
 
 ```cron
 */5 * * * * cd /ruta/al/repo && docker run --rm \
+  --user "$(id -u):$(id -g)" \
   --env-file .env \
   -v $(pwd)/notificaciones:/app/notificaciones \
   enviar-notificaciones >> /var/log/envio_notificaciones.log 2>&1
@@ -68,8 +78,9 @@ docker run --rm --entrypoint python enviar-notificaciones \
 
 - `RECEPTOR_CORREO` no es necesario: el daemon lo setea solo.
 - Las carpetas `CARPETA_ERRORES`, `ENVIADOS_DIR` y `logs` se auto-crean.
-- Con volumen bind-mount, el usuario del contenedor (root) debe poder escribir
-  en la ruta montada.
+- Con volumen bind-mount, el uid/gid de `--user` debe poder escribir en la ruta
+  montada; si no, la escritura falla. Los archivos nuevos quedan con ese
+  dueño, no con root.
 - Sin pendientes en `CARPETA_ERRORES`, el daemon sale sin abrir SMTP.
 - Un JSON solo pasa a `ENVIADOS_DIR` si se enviaron todos sus correos; si falló
   uno o no hay `to_email`/`EMAIL_GENERICO`, se queda en `CARPETA_ERRORES` y el
