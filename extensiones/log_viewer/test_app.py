@@ -11,6 +11,22 @@ os.environ.update(
 from app import app
 
 
+class HealthzTests(unittest.TestCase):
+    def setUp(self):
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+
+    def test_healthz_is_public_minimal_and_stateless(self):
+        response = self.client.get("/healthz")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.mimetype, "text/plain")
+        self.assertEqual(response.get_data(), b"ok\n")
+        self.assertNotIn("Set-Cookie", response.headers)
+        themed = self.client.get("/healthz?theme=classic")
+        self.assertEqual(themed.status_code, 200)
+        self.assertNotIn("Set-Cookie", themed.headers)
+
+
 class LoginTests(unittest.TestCase):
     def setUp(self):
         app.config["TESTING"] = True

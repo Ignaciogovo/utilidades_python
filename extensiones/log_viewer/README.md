@@ -47,7 +47,7 @@ Desde este directorio crea el entorno aislado e instala las dependencias:
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install --require-hashes -r requirements.lock
 .venv/bin/python -m unittest discover -s . -v
 ```
 
@@ -71,6 +71,10 @@ export COOKIE_SECURE=false
 
 Abre `http://127.0.0.1:8080`. `COOKIE_SECURE=false` es solo para pruebas por HTTP local.
 
+## Salud
+
+`GET /healthz` responde `200` con `ok` en texto plano, sin autenticación, sin sesión y sin datos del entorno. Es la señal que usa el `HEALTHCHECK` de la imagen, implementado con `urllib` de Python porque `python:3.12-slim` no incluye `curl` ni `wget`.
+
 ## Docker Compose
 
 1. Si todavía no tienes `.env`, copia la plantilla sin sobrescribir configuraciones existentes: `cp -n .env.example .env`. Establece `LOGS_PATH` con la ruta absoluta a la carpeta de logs.
@@ -81,7 +85,10 @@ Abre `http://127.0.0.1:8080`. `COOKIE_SECURE=false` es solo para pruebas por HTT
    ```bash
    docker compose up -d --build
    docker compose logs -f log-viewer
+   docker compose ps
    ```
+
+`docker compose ps` debe mostrar el servicio como `healthy`. El procedimiento para consultar la imagen en ejecución y volver a la anterior está en [`docs/operacion.md`](../../docs/operacion.md#salud-y-rollback-de-log_viewer).
 
 Si el proxy está en otro contenedor, elimina el bloque `ports` y conecta ambos servicios a una red Docker compartida. Detén el visor con `docker compose down`.
 
