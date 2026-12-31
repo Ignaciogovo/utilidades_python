@@ -1,8 +1,8 @@
 # utilidades-python
 
 Librería raíz de utilidades Python reutilizables, pensada para copiarse archivo
-a archivo en distintos proyectos personales, junto con extensiones Docker que
-las complementan.
+a archivo en distintos proyectos personales, junto con extensiones que las
+complementan (en contenedor o en el host).
 
 ## Qué problema resuelve
 
@@ -16,7 +16,7 @@ visor web de logs y un escáner de vulnerabilidades de imágenes Docker.
 - Utilidades Python autocontenidas (solo stdlib) que se copian archivo a archivo.
 - Self-check ejecutable en cada utilidad: `python -m utils.<módulo>`.
 - Versionado SemVer en la cabecera de cada módulo y comparador de copias.
-- Extensiones Docker independientes, con su propio `Dockerfile` y versión.
+- Extensiones independientes, en contenedor o en host, con su propia versión.
 - Documentación separada por audiencia: overview, tutorial, arquitectura,
   operación y guías rápidas para agentes de IA.
 
@@ -24,14 +24,15 @@ visor web de logs y un escáner de vulnerabilidades de imágenes Docker.
 
 - Python 3.11+ (stdlib en `utils/`).
 - Flask + Gunicorn en `log_viewer`.
-- Docker y Docker Compose para las extensiones.
-- Trivy y socket de Docker en `check_vulnerabilidades`.
+- Docker y Docker Compose para las extensiones en contenedor.
+- CLI de Docker, Trivy y usuario en el grupo `docker` para `check_vulnerabilidades` en el host.
 - SMTP (Gmail por defecto, configurable) en correo y notificaciones.
 
 ## Requisitos
 
 - Python 3.11 o superior.
-- Docker y Docker Compose solo si vas a usar las extensiones.
+- Docker y Docker Compose para las extensiones en contenedor y para el CLI de Docker del escáner.
+- Trivy 0.76.1 y pertenencia al grupo `docker` si ejecutas `check_vulnerabilidades`.
 - Flask/Gunicorn solo para ejecutar `log_viewer` sin Docker.
 
 ## Quickstart
@@ -65,7 +66,7 @@ visor web de logs y un escáner de vulnerabilidades de imágenes Docker.
 ├── scripts/               # validación y sincronización de skills
 ├── .opencode/skills/      # skills para agentes OpenCode
 ├── utils/                 # utilidades Python copiables
-└── extensiones/           # aplicaciones y servicios Docker
+└── extensiones/           # aplicaciones y servicios (contenedor o host)
 ```
 
 ## Documentación
@@ -74,8 +75,12 @@ visor web de logs y un escáner de vulnerabilidades de imágenes Docker.
   errores comunes por utilidad.
 - [`docs/arquitectura.md`](docs/arquitectura.md) — componentes, dependencias y
   flujos de ejecución.
-- [`docs/operacion.md`](docs/operacion.md) — validación, despliegue, diagnóstico
-  y mantenimiento.
+- [`docs/adr/README.md`](docs/adr/README.md) — decisiones significativas
+  registradas como ADR.
+- [`docs/operacion.md`](docs/operacion.md) — validación, estrategia de pruebas,
+  despliegue, diagnóstico y mantenimiento.
+- [`docs/state.md`](docs/state.md) — registro único de estado, nivel y deuda
+  del proyecto.
 - [`docs/skills.md`](docs/skills.md) — arquitectura, uso, distribución y
   actualización de las skills para agentes.
 - [`CHANGELOG.md`](CHANGELOG.md) — historial de cambios.
@@ -105,9 +110,9 @@ Todos los `.py` tienen un **self-check ejecutable**: `python -m utils.nombre_arc
 
 | Extensión | Versión | Qué hace |
 |---|---|---|
-| `enviar_notificaciones/` | 1.1.2 | Despacha por correo los JSON generados por `utils/enviar_notificaciones.py` |
-| `log_viewer/` | 1.0.1 | Visor web de solo lectura para los logs de control |
-| `check_vulnerabilidades/` | 1.0.1 | Escanea imágenes Docker locales con Trivy y genera notificaciones compatibles con `error_system` |
+| `enviar_notificaciones/` | 1.1.3 | Despacha por correo los JSON generados por `utils/enviar_notificaciones.py` |
+| `log_viewer/` | 1.0.3 | Visor web de solo lectura para los logs de control, con `/healthz` |
+| `check_vulnerabilidades/` | 2.0.0 | Escanea imágenes Docker locales con Trivy en el host y genera notificaciones compatibles con `error_system` |
 
 Cada extensión documenta su configuración y despliegue en su propio `README.md`.
 Detalles en [`extensiones/README.md`](extensiones/README.md).
@@ -159,6 +164,11 @@ SemVer simple:
 `tuple(int(x) for x in v.split("."))`. No valida SemVer estricto, solo el
 formato `X.Y.Z`.
 
+El contrato de versión del proyecto es la cabecera `# __version__` de cada
+módulo o extensión y `CHANGELOG.md`. **No se crean etiquetas (tags) de Git**;
+la trazabilidad se apoya en el historial y el `CHANGELOG.md` (decisión
+registrada en `docs/state.md`).
+
 ## Estado y limitaciones conocidas
 
 - **No escribe en BBDD**: el registro en BBDD es responsabilidad del daemon
@@ -167,16 +177,19 @@ formato `X.Y.Z`.
   destino, no se instala.
 - **No usa pytest**: cada utilidad tiene un self-check ejecutable; hay tests con
   `unittest` en `tests/` y en `extensiones/log_viewer/`.
-- **No hay CI configurado**: la validación local se centraliza en
-  `scripts/validar.sh`.
+- **CI**: `.github/workflows/validacion.yml` ejecuta la misma puerta que
+  `scripts/validar.sh` con acciones y herramientas fijadas; su ejecución
+  remota requiere push y queda pendiente de evidencia en esta validación.
 - **`enviar_correo` envía un único correo** (low-level, sin cola);
   `enviar_notificaciones` es el orquestador one-shot que lee los JSON
   pendientes, los despacha, los archiva y los borra tras `RETENCION_HORAS`.
 - **`log_viewer` carga el archivo activo en memoria** para paginar; para logs
   muy grandes conviene reducir `LOG_ROTACION_DIAS` o cambiar el lector a
   lectura por bloques.
-- **`check_vulnerabilidades` requiere el socket de Docker** y solo debe usarse
-  en un servidor de confianza.
+- **`check_vulnerabilidades` se ejecuta en el host** sin contenedor ni
+  `/var/run/docker.sock`; usa el CLI de Docker y Trivy. El usuario del grupo
+  `docker` equivale a root en el host: es administración de confianza, no
+  aislamiento.
 
 ## Licencia
 
