@@ -1,0 +1,26 @@
+# Configuración mínima de herramientas, NO de empaquetado:
+# este proyecto se copia archivo a archivo y no se distribuye como paquete pip.
+
+[tool.ruff]
+target-version = "py311"
+# Alcance inicial: utils/, extensiones/, scripts/ y tests/.
+# Incluye los self-checks embebidos en los módulos de esas carpetas.
+# Fuera: pruebas/ (restos locales no versionados), .opencode/ (skills),
+# .venv/ y artefactos locales.
+extend-exclude = ["pruebas", ".opencode", ".venv"]
+
+[tool.ruff.lint]
+# Reglas de error primero; estilo E7 y formateo quedan fuera de la línea base
+# (motivo, deuda y criterio de cierre en docs/state.md).
+select = ["E4", "E9", "F"]
+
+[tool.bandit]
+# Alcance: utils/, extensiones/, scripts/ y tests/ (fijado en scripts/validar.sh).
+# Sin --exit-zero ni umbral por severidad: cualquier hallazgo nuevo falla.
+# Línea base justificada (ver docs/operacion.md, "SAST con bandit"):
+# - B101/B105/B106: asserts y valores ficticios solo en self-checks y tests.
+# - B404/B603: subprocess con binarios fijos y lista de argumentos, sin shell=True.
+# - B104: app.run de desarrollo en log_viewer/app.py:150; en contenedor se usa
+#   Gunicorn y compose publica por defecto solo en 127.0.0.1.
+exclude_dirs = ["pruebas", ".opencode", ".venv"]
+skips = ["B101", "B104", "B105", "B106", "B404", "B603"]
