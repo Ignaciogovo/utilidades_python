@@ -1,6 +1,6 @@
 # extensiones-python:check_updates
 # Descripción: Compara versiones de extensiones entre el repo origen y una copia destino
-# __version__ = "1.0.0"
+# __version__ = "1.1.0"
 #
 # Uso:
 #   python extensiones/check_updates.py <origen> <destino>
@@ -9,7 +9,8 @@
 #   - Las carpetas extensiones/ (compara todas las extensiones que contengan)
 #   - Las carpetas concretas de una extensión (compara solo esa)
 #
-# Cada extensión versiona su Dockerfile con la cabecera:
+# Cada extensión versiona su Dockerfile (modo contenedor) o su script
+# principal (modo host) con la cabecera:
 #   # extensiones-python:nombre
 #   # __version__ = "X.Y.Z"
 #
@@ -52,18 +53,34 @@ def extract_version(filepath: str) -> Optional[str]:
     return None
 
 
-def _tiene_dockerfile(d: str) -> bool:
-    return os.path.isfile(os.path.join(d, "Dockerfile"))
+VERSION_FILES = ("Dockerfile", "scanner.py")
+
+
+def _version_file(d: str) -> Optional[str]:
+    for name in VERSION_FILES:
+        path = os.path.join(d, name)
+        if os.path.isfile(path):
+            return path
+    return None
+
+
+def _tiene_extension(d: str) -> bool:
+    return _version_file(d) is not None
+
+
+def _extension_version(d: str) -> Optional[str]:
+    path = _version_file(d)
+    return extract_version(path) if path else None
 
 
 def find_extensions(parent_dir: str) -> Dict[str, str]:
-    """Subcarpetas de parent con Dockerfile versionado -> {nombre: version}."""
+    """Subcarpetas de parent con Dockerfile o scanner.py versionado -> {nombre: version}."""
     exts = {}
     for entry in os.listdir(parent_dir):
         full = os.path.join(parent_dir, entry)
-        if not os.path.isdir(full) or not _tiene_dockerfile(full):
+        if not os.path.isdir(full) or not _tiene_extension(full):
             continue
-        v = extract_version(os.path.join(full, "Dockerfile"))
+        v = _extension_version(full)
         if v:
             exts[entry] = v
     return exts
@@ -83,19 +100,19 @@ def compare(source_dir: str, dest_dir: str) -> List[Tuple[str, str, str, str]]:
     if not os.path.isdir(dest_dir):
         raise FileNotFoundError(f"destino no existe: {dest_dir}")
 
-    src_single = _tiene_dockerfile(source_dir)
-    dst_single = _tiene_dockerfile(dest_dir)
+    src_single = _tiene_extension(source_dir)
+    dst_single = _tiene_extension(dest_dir)
     if src_single != dst_single:
         raise ValueError(
-            "modos mezclados: un lado es una extension (tiene Dockerfile) y el otro no. "
+            "modos mezclados: un lado es una extension (tiene Dockerfile o scanner.py) y el otro no. "
             "Pasa las carpetas extensiones/ en ambos lados, o la carpeta concreta de "
             "la misma extension en ambos lados."
         )
 
     if src_single:
         nombre = os.path.basename(os.path.normpath(source_dir))
-        sv = extract_version(os.path.join(source_dir, "Dockerfile"))
-        dv = extract_version(os.path.join(dest_dir, "Dockerfile"))
+        sv = _extension_version(source_dir)
+        dv = _extension_version(dest_dir)
         if sv is None or dv is None:
             return [(nombre, "SIN_VERSION", sv or "—", dv or "—")]
         return [_fila_version(nombre, sv, dv)]
@@ -106,7 +123,7 @@ def compare(source_dir: str, dest_dir: str) -> List[Tuple[str, str, str, str]]:
         if not os.path.isdir(dest_path):
             rows.append((nombre, "FALTA_EN_DESTINO", sv, "—"))
             continue
-        dv = extract_version(os.path.join(dest_path, "Dockerfile"))
+        dv = _extension_version(dest_path)
         if dv is None:
             rows.append((nombre, "SIN_VERSION", sv, "—"))
             continue
@@ -229,11 +246,25 @@ def self_check() -> None:
         rows5 = compare(orig5, dest5)
         assert rows5 == [("sinver", "SIN_VERSION", "—", "1.0.0")], rows5
 
+        # modo host: version en scanner.py sin Dockerfile
+        orig6 = os.path.join(tmp, "orig6", "host_ext")
+        dest6 = os.path.join(tmp, "dest6", "host_ext")
+        os.makedirs(orig6)
+        os.makedirs(dest6)
+        with open(os.path.join(orig6, "scanner.py"), "w") as f:
+            f.write('# extensiones-python:host_ext\n# __version__ = "2.0.0"\n')
+        with open(os.path.join(dest6, "scanner.py"), "w") as f:
+            f.write('# extensiones-python:host_ext\n# __version__ = "1.0.0"\n')
+        rows6 = compare(orig6, dest6)
+        assert rows6 == [("host_ext", "DESACTUALIZADO", "2.0.0", "1.0.0")], rows6
+        rows7 = compare(os.path.join(tmp, "orig6"), os.path.join(tmp, "dest6"))
+        assert rows7 == [("host_ext", "DESACTUALIZADO", "2.0.0", "1.0.0")], rows7
+
         # modos mezclados -> exit 2
         assert main(["check_updates.py", orig, dest4]) == 2
         assert main(["check_updates.py", orig4, dest]) == 2
 
-    print("check_updates (extensiones) v1.0.0 OK")
+    print("check_updates (extensiones) v1.1.0 OK")
 
 
 if __name__ == "__main__":
